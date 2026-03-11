@@ -62,3 +62,18 @@ extension View {
             .shadow(color: Color.black.opacity(0.04), radius: 4, x: 0, y: 2)
     }
 }
+
+// MARK: - Localization helper for non-SwiftUI contexts (notifications, etc.)
+
+/// Looks up a localized string using the in-app language setting.
+/// Use this for strings outside SwiftUI views (e.g. notification content).
+/// SwiftUI Text() views are handled automatically via .environment(\.locale, ...).
+func L(_ key: String) -> String {
+    let lang = UserDefaults.standard.string(forKey: "appLanguage") ?? "vi"
+    guard
+        let path = Bundle.main.path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: lang),
+        let dict = NSDictionary(contentsOfFile: path) as? [String: String],
+        let value = dict[key]
+    else { return key }
+    return value
+}

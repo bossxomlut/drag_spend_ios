@@ -394,7 +394,7 @@ struct SettingsView: View {
 
         let content = UNMutableNotificationContent()
         content.title = "Drag Spend"
-        content.body = "Đừng quên ghi lại chi tiêu hôm nay nhé! 📝"
+        content.body = L("Đừng quên ghi lại chi tiêu hôm nay nhé! 📝")
         content.sound = .default
 
         let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: true)
@@ -413,7 +413,7 @@ struct SettingsView: View {
             guard granted else { return }
             let content = UNMutableNotificationContent()
             content.title = "Drag Spend"
-            content.body = "Đừng quên ghi lại chi tiêu hôm nay nhé! 📝"
+            content.body = L("Đừng quên ghi lại chi tiêu hôm nay nhé! 📝")
             content.sound = .default
             let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 3, repeats: false)
             let request = UNNotificationRequest(identifier: "drag_spend_test_\(Date().timeIntervalSince1970)", content: content, trigger: trigger)

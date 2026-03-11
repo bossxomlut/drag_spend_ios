@@ -4,11 +4,17 @@ import SwiftUI
 struct DragSpendApp: App {
     @StateObject private var store = AppStore.shared
     @AppStorage("appTheme") private var appTheme: String = "system"
+    @AppStorage("appLanguage") private var appLanguage: String = "vi"
+
+    private var appLocale: Locale {
+        appLanguage == "en" ? Locale(identifier: "en") : Locale(identifier: "vi_VN")
+    }
 
     var body: some Scene {
         WindowGroup {
             ContentView()
                 .environmentObject(store)
+                .environment(\.locale, appLocale)
                 .onAppear {
                     store.startAuthListener()
                     applyTheme(appTheme)

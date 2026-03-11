@@ -1,0 +1,106 @@
+/* ── Auth ───────────────────────────────────────── */
+"Đăng nhập" = "Sign In";
+"Tạo tài khoản" = "Create Account";
+"Đăng ký" = "Register";
+"Email" = "Email";
+"Mật khẩu" = "Password";
+"Nhập lại mật khẩu" = "Confirm Password";
+"Tên của bạn" = "Your name";
+"Bắt đầu quản lý chi tiêu ngay hôm nay" = "Start managing your expenses today";
+"Quản lý thu chi thông minh" = "Smart finance management";
+"Chưa có tài khoản?" = "Don't have an account?";
+"Đã có tài khoản?" = "Already have an account?";
+"Mật khẩu không khớp" = "Passwords do not match";
+"Đang đăng nhập..." = "Signing in...";
+"Đang tạo tài khoản..." = "Creating account...";
+"you@example.com" = "you@example.com";
+"Nguyễn Văn A" = "John Doe";
+
+/* ── Common ─────────────────────────────────────── */
+"Hủy" = "Cancel";
+"Lưu" = "Save";
+"Đóng" = "Close";
+"Cập nhật" = "Update";
+"Đang lưu..." = "Saving...";
+"Xong" = "Done";
+"Sao chép" = "Copy";
+"Tháng" = "Month";
+"Ngày" = "Day";
+"Danh mục" = "Category";
+"Ghi chú" = "Note";
+"Ghi chú thêm..." = "Add a note...";
+
+/* ── Dashboard ──────────────────────────────────── */
+"Hôm nay" = "Today";
+"Báo cáo" = "Report";
+"Cài đặt" = "Settings";
+"Số dư" = "Balance";
+"CHI TIÊU" = "EXPENSES";
+"THU NHẬP" = "INCOME";
+"Thẻ chi tiêu" = "Spending Cards";
+"Chọn ngày" = "Select Date";
+
+/* ── Day view ───────────────────────────────────── */
+"Chưa có giao dịch" = "No transactions yet";
+"Nhấn (+) trên thẻ bên dưới để thêm nhanh" = "Tap (+) on a card below to add quickly";
+"Chưa có thẻ nào" = "No cards yet";
+"Đã thêm tất cả thẻ vào ngày này" = "All cards added for this day";
+"Không tìm thấy thẻ" = "No cards found";
+"Tìm thẻ..." = "Search cards...";
+"Đã thêm" = "Added";
+"+ vào ngày này" = "+ to this day";
+
+/* ── Transaction ────────────────────────────────── */
+"Chỉnh sửa giao dịch" = "Edit Transaction";
+"Bạn có chắc muốn xóa giao dịch này?" = "Are you sure you want to delete this transaction?";
+"Số tiền *" = "Amount *";
+"Tên giao dịch *" = "Transaction name *";
+"25k = 25,000đ · 1.5tr = 1,500,000đ" = "e.g. 25000 · 1500000";
+"Chi tiêu" = "Expense";
+"Thu nhập" = "Income";
+"Chi tiêu TB/ngày" = "Avg. expense/day";
+
+/* ── Card ───────────────────────────────────────── */
+"Chỉnh sửa thẻ" = "Edit Card";
+"Tạo thẻ mới" = "New Card";
+"Tạo thẻ" = "Create Card";
+"Tên thẻ *" = "Card name *";
+"Thêm mức giá" = "Add Price Tier";
+"Số tiền (mức giá)" = "Amount (price tier)";
+"Tên mức (tuỳ chọn)" = "Tier name (optional)";
+"Xóa thẻ" = "Delete Card";
+
+/* ── Report ─────────────────────────────────────── */
+"CHI TIÊU THEO DANH MỤC" = "EXPENSES BY CATEGORY";
+"CHI TIÊU THEO NGÀY" = "EXPENSES BY DAY";
+"Chưa có dữ liệu tháng này" = "No data for this month";
+"Ngày nhiều nhất" = "Highest day";
+"Khác" = "Other";
+
+/* ── Settings ───────────────────────────────────── */
+"Tài khoản" = "Account";
+"Giao diện" = "Appearance";
+"Ngôn ngữ" = "Language";
+"Nhắc nhở" = "Reminder";
+"Nhắc nhập dữ liệu" = "Daily entry reminder";
+"Giờ nhắc" = "Reminder time";
+"Cấp quyền thông báo trong Cài đặt" = "Grant notification permission in Settings";
+"Đăng xuất" = "Log Out";
+"Xóa tài khoản" = "Delete Account";
+"Xóa tài khoản sẽ xóa vĩnh viễn toàn bộ dữ liệu của bạn." = "Deleting your account will permanently remove all your data.";
+"Toàn bộ dữ liệu (giao dịch, thẻ, danh mục) sẽ bị xóa vĩnh viễn và không thể khôi phục." = "All data (transactions, cards, categories) will be permanently deleted and cannot be recovered.";
+"Bạn có chắc muốn đăng xuất không?" = "Are you sure you want to log out?";
+"Xóa vĩnh viễn" = "Delete Permanently";
+"Theo hệ thống" = "System";
+"Sáng" = "Light";
+"Tối" = "Dark";
+"Tiếng Việt" = "Vietnamese";
+"Tên hiển thị" = "Display name";
+"Chưa có tên" = "No name set";
+"Một số nội dung cần khởi động lại ứng dụng để áp dụng ngôn ngữ mới." = "Some content requires restarting the app to apply the new language.";
+"Gửi thông báo thử ngay" = "Send Test Notification";
+"Debug" = "Debug";
+"Thông báo sẽ xuất hiện sau 3 giây ⏱️" = "Notification will appear in 3 seconds ⏱️";
+
+/* ── Notification ───────────────────────────────── */
+"Đừng quên ghi lại chi tiêu hôm nay nhé! 📝" = "Don't forget to record your expenses today! 📝";
