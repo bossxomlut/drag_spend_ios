@@ -124,8 +124,8 @@ struct SelectedDayView: View {
 
                 Spacer()
 
-                // Copy from yesterday
-                if !DateUtils.isToday(store.selectedDate) || transactions.isEmpty {
+                // Copy from yesterday — only when day has no transactions yet
+                if transactions.isEmpty {
                     Button {
                         Task {
                             isCopying = true
