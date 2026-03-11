@@ -75,7 +75,7 @@ struct DashboardView: View {
                         }
                     }
                 }
-                .background(Color.white)
+                .background(Color.appSurface)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }

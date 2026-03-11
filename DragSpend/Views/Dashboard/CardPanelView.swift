@@ -150,7 +150,7 @@ struct CardPanelView: View {
             }
 
         }
-        .background(Color.white)
+        .background(Color.appSurface)
         .sheet(isPresented: $showCreateCard) {
             CreateCardSheet()
         }

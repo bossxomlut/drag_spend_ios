@@ -133,7 +133,7 @@ struct ReportView: View {
                         .frame(height: 140)
                     }
                     .padding(14)
-                    .background(Color.white)
+                    .background(Color.appSurface)
                     .clipShape(RoundedRectangle(cornerRadius: 14))
                     .padding(.horizontal, 14)
 
@@ -151,7 +151,7 @@ struct ReportView: View {
                             }
                         }
                         .padding(14)
-                        .background(Color.white)
+                        .background(Color.appSurface)
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                         .padding(.horizontal, 14)
                     }
@@ -240,7 +240,7 @@ private struct StatCard: View {
             }
         }
         .padding(12)
-        .background(Color.white)
+        .background(Color.appSurface)
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 }

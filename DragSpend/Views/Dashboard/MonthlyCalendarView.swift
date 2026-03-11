@@ -115,7 +115,7 @@ struct MonthlyCalendarView: View {
                     }
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
-                    .background(Color.white)
+                    .background(Color.appSurface)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                     .padding(.horizontal, 14)
                 }
@@ -167,7 +167,7 @@ struct MonthlyCalendarView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
-        .background(Color.white)
+        .background(Color.appSurface)
     }
 }
 

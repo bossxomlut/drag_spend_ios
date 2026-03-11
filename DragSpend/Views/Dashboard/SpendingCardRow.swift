@@ -90,7 +90,7 @@ struct SpendingCardRow: View {
         }
         .padding(10)
         .frame(width: 130)
-        .background(Color.white)
+        .background(Color.appSurface)
         .clipShape(RoundedRectangle(cornerRadius: 12))
         .overlay(
             RoundedRectangle(cornerRadius: 12)
