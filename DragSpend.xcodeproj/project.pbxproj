@@ -31,6 +31,7 @@
 		EE3E1822C2A1F51D7B1AB768 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BEF19F5B4031542D8B468D9 /* DashboardView.swift */; };
 		F602146E1F14845D529B51BD /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E0FB356337334B1D97D29842 /* Preview Assets.xcassets */; };
 		F67C637D01DA83CEA6D15452 /* Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8093B14D2DEF7AB9B30887FF /* Extensions.swift */; };
+		AABB1100CCDD2233EEFF4402 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABB1100CCDD2233EEFF4401 /* SettingsView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -59,6 +60,7 @@
 		F4A7EF24580B3F57DAB0B617 /* DragSpendApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DragSpendApp.swift; sourceTree = "<group>"; };
 		F9B6942DBC3CAFF27E37915B /* Currency.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Currency.swift; sourceTree = "<group>"; };
 		FE0C682B3DBDB95F90621E5C /* AppStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStore.swift; sourceTree = "<group>"; };
+		AABB1100CCDD2233EEFF4401 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -112,8 +114,17 @@
 			children = (
 				9E809B320A509D3D3B283B9F /* Auth */,
 				D520704912D1AB0F76E78DD2 /* Dashboard */,
+				AABB1100CCDD2233EEFF4403 /* Settings */,
 			);
 			path = Views;
+			sourceTree = "<group>";
+		};
+		AABB1100CCDD2233EEFF4403 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				AABB1100CCDD2233EEFF4401 /* SettingsView.swift */,
+			);
+			path = Settings;
 			sourceTree = "<group>";
 		};
 		9A90DEB47A616D516EC4309B = {
@@ -281,6 +292,7 @@
 				9554395E8FDF2A1F22843FE6 /* SpendingCardRow.swift in Sources */,
 				6124EA16196AF13DE459FD72 /* SupabaseManager.swift in Sources */,
 				E6279C2F7543740743AEF858 /* TransactionRow.swift in Sources */,
+				AABB1100CCDD2233EEFF4402 /* SettingsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -4,7 +4,7 @@ import Supabase
 struct DashboardHeader: View {
     @EnvironmentObject var store: AppStore
     @Binding var activeTab: DashboardView.DashboardTab
-    @State private var showLogoutAlert = false
+    @State private var showSettings = false
 
     var body: some View {
         HStack(spacing: 12) {
@@ -45,9 +45,9 @@ struct DashboardHeader: View {
                 }
             }
 
-            // Logout
+            // Settings
             Button {
-                showLogoutAlert = true
+                showSettings = true
             } label: {
                 Image(systemName: "person.circle")
                     .font(.system(size: 20))
@@ -57,13 +57,8 @@ struct DashboardHeader: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .background(Color.white)
-        .alert("Đăng xuất", isPresented: $showLogoutAlert) {
-            Button("Đăng xuất", role: .destructive) {
-                Task { try? await supabase.auth.signOut() }
-            }
-            Button("Hủy", role: .cancel) {}
-        } message: {
-            Text("Bạn có chắc muốn đăng xuất?")
+        .sheet(isPresented: $showSettings) {
+            SettingsView()
         }
     }
 }

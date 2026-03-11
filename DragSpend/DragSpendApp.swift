@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct DragSpendApp: App {
     @StateObject private var store = AppStore.shared
+    @AppStorage("appTheme") private var appTheme: String = "system"
 
     var body: some Scene {
         WindowGroup {
@@ -10,7 +11,21 @@ struct DragSpendApp: App {
                 .environmentObject(store)
                 .onAppear {
                     store.startAuthListener()
+                    applyTheme(appTheme)
                 }
+        }
+    }
+
+    private func applyTheme(_ theme: String) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+            guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene else { return }
+            scene.windows.forEach { window in
+                switch theme {
+                case "light": window.overrideUserInterfaceStyle = .light
+                case "dark":  window.overrideUserInterfaceStyle = .dark
+                default:      window.overrideUserInterfaceStyle = .unspecified
+                }
+            }
         }
     }
 }
