@@ -10,6 +10,7 @@ final class AppStore: ObservableObject {
     // MARK: - Auth
     @Published var isAuthenticated: Bool = false
     @Published var userId: UUID? = nil
+    @Published var isCheckingAuth: Bool = true
 
     // MARK: - Selected date / view month
     @Published var selectedDate: String = DateUtils.todayString()
@@ -33,6 +34,8 @@ final class AppStore: ObservableObject {
             for await (event, session) in supabase.auth.authStateChanges {
                 self.isAuthenticated = session != nil
                 self.userId = session.flatMap { UUID(uuidString: $0.user.id.uuidString) }
+                // First event is always initialSession — auth state is now known
+                if isCheckingAuth { isCheckingAuth = false }
                 if event == .signedIn || event == .initialSession, session != nil {
                     await ensureProfile()
                     await loadCategories()
