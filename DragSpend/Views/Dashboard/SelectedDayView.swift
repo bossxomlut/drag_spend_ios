@@ -6,6 +6,7 @@ struct SelectedDayView: View {
     @State private var deleteTarget: Transaction? = nil
     @State private var isCopying = false
     @State private var showCalendar = false
+    @StateObject private var debouncer = Debouncer()
 
     var transactions: [Transaction] {
         store.transactionsByDate[store.selectedDate] ?? []
@@ -34,7 +35,7 @@ struct SelectedDayView: View {
             Task { await store.loadTransactions(for: store.selectedDate) }
         }
         .onChange(of: store.selectedDate) { newDate in
-            Task { await store.loadTransactions(for: newDate) }
+            debouncer.schedule { await store.loadTransactions(for: newDate) }
         }
         .sheet(item: $editingTransaction) { txn in
             EditTransactionSheet(transaction: txn)

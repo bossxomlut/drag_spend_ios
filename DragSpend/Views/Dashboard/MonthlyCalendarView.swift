@@ -2,6 +2,7 @@ import SwiftUI
 
 struct MonthlyCalendarView: View {
     @EnvironmentObject var store: AppStore
+    @StateObject private var debouncer = Debouncer()
 
     private var viewMonth: String { store.viewMonth }
 
@@ -130,7 +131,7 @@ struct MonthlyCalendarView: View {
                 if let firstDay = DateUtils.dateFrom(string: "\(viewMonth)-01"),
                    let prev = Calendar.current.date(byAdding: .month, value: -1, to: firstDay) {
                     store.viewMonth = DateUtils.monthString(from: prev)
-                    Task { await store.loadMonthlyTransactions(for: store.viewMonth) }
+                    debouncer.schedule { await store.loadMonthlyTransactions(for: store.viewMonth) }
                 }
             } label: {
                 Image(systemName: "chevron.left")
@@ -153,7 +154,7 @@ struct MonthlyCalendarView: View {
                 if let firstDay = DateUtils.dateFrom(string: "\(viewMonth)-01"),
                    let next = Calendar.current.date(byAdding: .month, value: 1, to: firstDay) {
                     store.viewMonth = DateUtils.monthString(from: next)
-                    Task { await store.loadMonthlyTransactions(for: store.viewMonth) }
+                    debouncer.schedule { await store.loadMonthlyTransactions(for: store.viewMonth) }
                 }
             } label: {
                 Image(systemName: "chevron.right")

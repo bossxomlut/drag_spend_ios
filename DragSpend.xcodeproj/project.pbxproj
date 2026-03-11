@@ -32,6 +32,7 @@
 		F602146E1F14845D529B51BD /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E0FB356337334B1D97D29842 /* Preview Assets.xcassets */; };
 		F67C637D01DA83CEA6D15452 /* Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8093B14D2DEF7AB9B30887FF /* Extensions.swift */; };
 		EE112233AABB44556677CC01 /* Logger.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE112233AABB44556677CC00 /* Logger.swift */; };
+		DD001122CCBB33445566EE01 /* Debouncer.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD001122CCBB33445566EE00 /* Debouncer.swift */; };
 		AABB1100CCDD2233EEFF4402 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABB1100CCDD2233EEFF4401 /* SettingsView.swift */; };
 		CC001122DDEEFF3344556601 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = CC001122DDEEFF3344556600 /* Localizable.strings */; };
 		DD001122EEFF33445566AA01 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD001122EEFF33445566AA00 /* OnboardingView.swift */; };
@@ -52,6 +53,7 @@
 		7D2CD8BD7556C7E45A8D5104 /* EditTransactionSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditTransactionSheet.swift; sourceTree = "<group>"; };
 		8093B14D2DEF7AB9B30887FF /* Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Extensions.swift; sourceTree = "<group>"; };
 		EE112233AABB44556677CC00 /* Logger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Logger.swift; sourceTree = "<group>"; };
+		DD001122CCBB33445566EE00 /* Debouncer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Debouncer.swift; sourceTree = "<group>"; };
 		8BF331645807BA20C925358D /* RegisterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegisterView.swift; sourceTree = "<group>"; };
 		943B62C6EC9E0A8A0983C1BD /* TransactionRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionRow.swift; sourceTree = "<group>"; };
 		9BEF19F5B4031542D8B468D9 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
@@ -111,6 +113,7 @@
 			children = (
 				F9B6942DBC3CAFF27E37915B /* Currency.swift */,
 				408C8DFA87B49EC3C441399E /* DateUtils.swift */,
+				DD001122CCBB33445566EE00 /* Debouncer.swift */,
 				8093B14D2DEF7AB9B30887FF /* Extensions.swift */,
 				EE112233AABB44556677CC00 /* Logger.swift */,
 			);
@@ -313,6 +316,7 @@
 				7B223599CF686272876F5CEE /* EditTransactionSheet.swift in Sources */,
 				F67C637D01DA83CEA6D15452 /* Extensions.swift in Sources */,
 				EE112233AABB44556677CC01 /* Logger.swift in Sources */,
+				DD001122CCBB33445566EE01 /* Debouncer.swift in Sources */,
 				E0F99ECF048F58DF12909CAE /* LoginView.swift in Sources */,
 				A5CE4580B004105A4A49938E /* Models.swift in Sources */,
 				488B17932555B40305D72337 /* MonthlyCalendarView.swift in Sources */,
