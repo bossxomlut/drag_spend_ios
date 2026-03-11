@@ -30,8 +30,11 @@ final class AppStore: ObservableObject {
 
     // MARK: - Auth listener
     func startAuthListener() {
+        AppLog.event("Auth", "Listener khởi động", logger: .auth)
         Task {
             for await (event, session) in supabase.auth.authStateChanges {
+                let uid = session?.user.email ?? session?.user.id.uuidString ?? "nil"
+                AppLog.event("Auth", "Sự kiện xác thực", data: "event=\(event) • user=\(uid)", logger: .auth)
                 self.isAuthenticated = session != nil
                 self.userId = session.flatMap { UUID(uuidString: $0.user.id.uuidString) }
                 // First event is always initialSession — auth state is now known
@@ -42,6 +45,7 @@ final class AppStore: ObservableObject {
                     await loadCards()
                 }
                 if event == .signedOut {
+                    AppLog.event("Auth", "Đăng xuất  —  xóa toàn bộ dữ liệu local", logger: .auth)
                     self.categories = []
                     self.cards = []
                     self.transactionsByDate = [:]
@@ -52,7 +56,11 @@ final class AppStore: ObservableObject {
 
     // MARK: - Profile
     func ensureProfile() async {
-        guard let user = try? await supabase.auth.user() else { return }
+        AppLog.start("Profile", "Kiểm tra & khởi tạo profile", logger: .data)
+        guard let user = try? await supabase.auth.user() else {
+            AppLog.warn("Profile", "Không tìm thấy user trong session", logger: .auth)
+            return
+        }
         let uid = user.id
         guard let uuid = UUID(uuidString: uid.uuidString) else { return }
 
@@ -61,6 +69,7 @@ final class AppStore: ObservableObject {
             .upsert(["id": uid.uuidString, "name": user.userMetadata["name"]?.stringValue ?? ""],
                     onConflict: "id")
             .execute()
+        AppLog.ok("Profile", "Upsert profile", res: "uid=\(uid.uuidString)", logger: .data)
 
         // Seed categories if none
         let catCount = (try? await supabase
@@ -69,6 +78,7 @@ final class AppStore: ObservableObject {
             .execute().count) ?? 0
 
         if catCount == 0 {
+            AppLog.event("Profile", "Seed danh mục mặc định (chưa có danh mục nào)", logger: .data)
             _ = try? await supabase.rpc("seed_default_categories", params: ["p_user_id": uuid]).execute()
             await loadCategories()
         }
@@ -80,6 +90,7 @@ final class AppStore: ObservableObject {
             .execute().count) ?? 0
 
         if cardCount == 0 {
+            AppLog.event("Profile", "Seed thẻ mặc định (chưa có thẻ nào)", logger: .data)
             _ = try? await supabase.rpc("seed_default_cards", params: ["p_user_id": uuid]).execute()
             await loadCards()
         }
@@ -87,6 +98,7 @@ final class AppStore: ObservableObject {
 
     // MARK: - Categories
     func loadCategories() async {
+        AppLog.start("Danh mục", "Tải danh sách", logger: .data)
         do {
             let data: [Category] = try await supabase
                 .from("categories")
@@ -96,14 +108,16 @@ final class AppStore: ObservableObject {
                 .execute()
                 .value
             self.categories = data
+            AppLog.ok("Danh mục", "Tải danh sách", res: "\(data.count) danh mục", logger: .data)
         } catch {
-            print("❌ loadCategories error: \(error)")
+            AppLog.fail("Danh mục", "Tải danh sách", error: error, logger: .data)
             self.errorMessage = error.localizedDescription
         }
     }
 
     // MARK: - Cards
     func loadCards() async {
+        AppLog.start("Thẻ", "Tải danh sách", logger: .data)
         isLoadingCards = true
         defer { isLoadingCards = false }
         do {
@@ -115,13 +129,16 @@ final class AppStore: ObservableObject {
                 .execute()
                 .value
             self.cards = data
+            AppLog.ok("Thẻ", "Tải danh sách", res: "\(data.count) thẻ", logger: .data)
         } catch {
-            print("❌ loadCards error: \(error)")
+            AppLog.fail("Thẻ", "Tải danh sách", error: error, logger: .data)
             self.errorMessage = error.localizedDescription
         }
     }
 
     func createCard(title: String, type: TransactionType, categoryId: UUID?, note: String?, variants: [VariantInput]) async throws {
+        let variantCount = variants.filter { !$0.amount.isEmpty }.count
+        AppLog.start("Thẻ", "Tạo thẻ mới", req: "title=\"\(title)\" • type=\(type) • variants=\(variantCount) mức", logger: .data)
         guard let uid = userId else { throw AppError.notAuthenticated }
 
         let card: SpendingCard = try await supabase
@@ -155,9 +172,12 @@ final class AppStore: ObservableObject {
             .value
 
         cards.insert(full, at: 0)
+        AppLog.ok("Thẻ", "Tạo thẻ mới", res: "id=\(full.id) • tổng=\(cards.count) thẻ trong danh sách", logger: .data)
     }
 
     func updateCard(id: UUID, title: String, type: TransactionType, categoryId: UUID?, note: String?, variants: [VariantInput]) async throws {
+        let variantCount = variants.filter { !$0.amount.isEmpty }.count
+        AppLog.start("Thẻ", "Cập nhật thẻ", req: "id=\(id) • title=\"\(title)\" • type=\(type) • variants=\(variantCount) mức", logger: .data)
         struct UpdateCardBody: Encodable {
             let title: String
             let type: TransactionType
@@ -205,14 +225,18 @@ final class AppStore: ObservableObject {
         if let idx = cards.firstIndex(where: { $0.id == id }) {
             cards[idx] = full
         }
+        AppLog.ok("Thẻ", "Cập nhật thẻ", res: "id=\(id)", logger: .data)
     }
 
     func deleteCard(id: UUID) async throws {
+        AppLog.start("Thẻ", "Xóa thẻ", req: "id=\(id)", logger: .data)
         try await supabase.from("spending_cards").delete().eq("id", value: id).execute()
         cards.removeAll { $0.id == id }
+        AppLog.ok("Thẻ", "Xóa thẻ", res: "còn lại \(cards.count) thẻ trong danh sách", logger: .data)
     }
 
     func setDefaultVariant(cardId: UUID, variantId: UUID) async throws {
+        AppLog.start("Thẻ", "Đặt mức giá mặc định", req: "cardId=\(cardId) • variantId=\(variantId)", logger: .data)
         // Clear all defaults for this card
         struct ClearDefault: Encodable { let isDefault: Bool }
         try await supabase
@@ -229,10 +253,12 @@ final class AppStore: ObservableObject {
             .execute()
         // Reload
         await loadCards()
+        AppLog.ok("Thẻ", "Đặt mức giá mặc định", res: "variantId=\(variantId)", logger: .data)
     }
 
     // MARK: - Transactions
     func loadTransactions(for date: String) async {
+        AppLog.start("Giao dịch", "Tải theo ngày", req: "date=\(date)", logger: .data)
         isLoadingTransactions = true
         defer { isLoadingTransactions = false }
         do {
@@ -244,13 +270,15 @@ final class AppStore: ObservableObject {
                 .execute()
                 .value
             transactionsByDate[date] = data
+            AppLog.ok("Giao dịch", "Tải theo ngày", res: "\(data.count) giao dịch • date=\(date)", logger: .data)
         } catch {
-            print("❌ loadTransactions(\(date)) error: \(error)")
+            AppLog.fail("Giao dịch", "Tải theo ngày", error: error, logger: .data)
             self.errorMessage = error.localizedDescription
         }
     }
 
     func loadMonthlyTransactions(for yearMonth: String) async {
+        AppLog.start("Giao dịch", "Tải theo tháng", req: "month=\(yearMonth)", logger: .data)
         let start = "\(yearMonth)-01"
         // End of month
         guard let firstDay = DateUtils.dateFrom(string: start) else { return }
@@ -276,13 +304,15 @@ final class AppStore: ObservableObject {
             for (date, txns) in grouped {
                 transactionsByDate[date] = txns
             }
+            AppLog.ok("Giao dịch", "Tải theo tháng", res: "\(data.count) giao dịch • \(grouped.count) ngày có dữ liệu", logger: .data)
         } catch {
-            print("❌ loadMonthlyTransactions error: \(error)")
+            AppLog.fail("Giao dịch", "Tải theo tháng", error: error, logger: .data)
             self.errorMessage = error.localizedDescription
         }
     }
 
     func createTransaction(from card: SpendingCard, date: String, amount: Double) async throws -> Transaction {
+        AppLog.start("Giao dịch", "Thêm giao dịch", req: "thẻ=\"\(card.title)\" • ngày=\(date) • số tiền=\(Int(amount))", logger: .data)
         guard let uid = userId else { throw AppError.notAuthenticated }
         let existingCount = (transactionsByDate[date] ?? []).count
 
@@ -307,6 +337,7 @@ final class AppStore: ObservableObject {
             .value
 
         transactionsByDate[date, default: []].append(txn)
+        AppLog.ok("Giao dịch", "Thêm giao dịch", res: "id=\(txn.id) • tổng=\((transactionsByDate[date] ?? []).count) giao dịch ngày \(date)", logger: .data)
 
         // Increment card use count
         _ = try? await supabase.rpc("increment_card_use_count", params: ["card_id": card.id]).execute()
@@ -315,6 +346,7 @@ final class AppStore: ObservableObject {
     }
 
     func updateTransaction(id: UUID, date: String, title: String, amount: Double, type: TransactionType, categoryId: UUID?, note: String?) async throws {
+        AppLog.start("Giao dịch", "Cập nhật giao dịch", req: "id=\(id) • title=\"\(title)\" • số tiền=\(Int(amount)) • type=\(type)", logger: .data)
         let payload = UpdateTransactionPayload(
             title: title,
             amount: amount,
@@ -342,18 +374,25 @@ final class AppStore: ObservableObject {
             txns[idx] = updated
             transactionsByDate[date] = txns
         }
+        AppLog.ok("Giao dịch", "Cập nhật giao dịch", res: "id=\(id)", logger: .data)
     }
 
     func deleteTransaction(id: UUID, date: String) async throws {
+        AppLog.start("Giao dịch", "Xóa giao dịch", req: "id=\(id) • date=\(date)", logger: .data)
         try await supabase.from("transactions").delete().eq("id", value: id).execute()
         transactionsByDate[date]?.removeAll { $0.id == id }
+        AppLog.ok("Giao dịch", "Xóa giao dịch", res: "còn lại \((transactionsByDate[date] ?? []).count) giao dịch ngày \(date)", logger: .data)
     }
 
     func copyFromYesterday(to date: String) async throws {
         guard let uid = userId else { throw AppError.notAuthenticated }
         let yesterday = DateUtils.yesterday(from: date) ?? date
+        AppLog.start("Giao dịch", "Sao chép từ hôm qua", req: "source=\(yesterday) → target=\(date)", logger: .data)
         let yesterdayTxns = transactionsByDate[yesterday] ?? []
-        if yesterdayTxns.isEmpty { return }
+        if yesterdayTxns.isEmpty {
+            AppLog.event("Giao dịch", "Sao chép từ hôm qua  —  bỏ qua, không có giao dịch ngày \(yesterday)", logger: .data)
+            return
+        }
 
         let existingCount = (transactionsByDate[date] ?? []).count
         let payloads = yesterdayTxns.enumerated().map { idx, t in
@@ -377,6 +416,7 @@ final class AppStore: ObservableObject {
             .value
 
         transactionsByDate[date, default: []] += inserted
+        AppLog.ok("Giao dịch", "Sao chép từ hôm qua", res: "đã sao chép \(inserted.count) giao dịch sang \(date)", logger: .data)
     }
 }
 

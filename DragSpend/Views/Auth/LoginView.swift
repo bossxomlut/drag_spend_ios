@@ -140,10 +140,16 @@ struct LoginView: View {
         guard !email.isEmpty, !password.isEmpty else { return }
         isLoading = true
         errorMessage = nil
+        AppLog.start("Auth", "Đăng nhập",
+                     debugReq: "email=\(email) • password=\(password)",
+                     req: "email=\(email)",
+                     logger: .auth)
         Task {
             do {
                 try await supabase.auth.signIn(email: email, password: password)
+                AppLog.ok("Auth", "Đăng nhập", res: "email=\(email)", logger: .auth)
             } catch {
+                AppLog.fail("Auth", "Đăng nhập", error: error, logger: .auth)
                 await MainActor.run {
                     errorMessage = error.localizedDescription
                 }
