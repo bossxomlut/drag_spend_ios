@@ -1,43 +1,42 @@
 import SwiftUI
 
-/// Main "Day" tab layout — shows the selected day's transactions (top, droppable)
-/// and the spending card panel (bottom, draggable). Drag a card up to add it.
+/// Main "Day" tab layout — shows the selected day's transactions (top)
+/// and the spending card panel (bottom). Tap (+) on a card to add it.
 struct DayWithCardsView: View {
     @EnvironmentObject var store: AppStore
-    @State private var isDropTargeted = false
-    @State private var cardPanelHeight: CGFloat = 220
+
+    private var addedCardIds: Set<UUID> {
+        Set((store.transactionsByDate[store.selectedDate] ?? []).compactMap { $0.sourceCardId })
+    }
+
+    private var hasVisibleCards: Bool {
+        store.cards.contains { !addedCardIds.contains($0.id) }
+    }
 
     var body: some View {
         GeometryReader { geo in
             VStack(spacing: 0) {
-                // ── Top: Selected Day (drop zone) ─────────────────
-                SelectedDayView(isDropTargeted: $isDropTargeted)
-                    .frame(height: geo.size.height - cardPanelHeight)
-                    .dropDestination(for: SpendingCard.self) { cards, _ in
-                        guard let card = cards.first else { return false }
-                        Task { await addCard(card, to: store.selectedDate) }
-                        return true
-                    } isTargeted: { targeted in
-                        withAnimation(.easeInOut(duration: 0.15)) {
-                            isDropTargeted = targeted
-                        }
-                    }
+                // ── Top: Selected Day ─────────────────────────────
+                // When cards are visible give the panel a fixed slice; otherwise
+                // the panel sizes itself to fit its compact content.
+                if hasVisibleCards {
+                    SelectedDayView()
+                        .frame(height: geo.size.height - 230)
 
-                Divider()
+                    Divider()
 
-                // ── Bottom: Card Panel (draggable cards) ───────────
-                CardPanelView()
-                    .frame(height: cardPanelHeight)
+                    CardPanelView()
+                        .frame(height: 230)
+                } else {
+                    SelectedDayView()
+                        .frame(maxHeight: .infinity)
+
+                    Divider()
+
+                    CardPanelView()
+                }
             }
-        }
-    }
-
-    private func addCard(_ card: SpendingCard, to date: String) async {
-        let amount = card.defaultAmount
-        do {
-            _ = try await store.createTransaction(from: card, date: date, amount: amount)
-        } catch {
-            // Silently fail — user will see no transaction
+            .animation(.easeInOut(duration: 0.2), value: hasVisibleCards)
         }
     }
 }

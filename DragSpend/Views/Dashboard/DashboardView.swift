@@ -4,16 +4,16 @@ import Supabase
 struct DashboardView: View {
     @EnvironmentObject var store: AppStore
     @State private var activeTab: DashboardTab = .day
+    @State private var isKeyboardVisible = false
 
     enum DashboardTab: CaseIterable {
-        case day, month, report, cards
+        case day, month, report
 
         var title: String {
             switch self {
             case .day: return "Hôm nay"
             case .month: return "Tháng"
             case .report: return "Báo cáo"
-            case .cards: return "Thẻ"
             }
         }
 
@@ -22,7 +22,6 @@ struct DashboardView: View {
             case .day: return "calendar.day.timeline.left"
             case .month: return "calendar"
             case .report: return "chart.bar.fill"
-            case .cards: return "rectangle.stack.fill"
             }
         }
     }
@@ -49,36 +48,44 @@ struct DashboardView: View {
                         .onAppear {
                             Task { await store.loadMonthlyTransactions(for: store.viewMonth) }
                         }
-                case .cards:
-                    CardPanelView()
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            Divider()
-
             // ── Bottom tab bar ───────────────────────────────────────
-            HStack(spacing: 0) {
-                ForEach(DashboardTab.allCases, id: \.self) { tab in
-                    Button {
-                        withAnimation(.easeInOut(duration: 0.2)) {
-                            activeTab = tab
+            if !isKeyboardVisible {
+                Divider()
+
+                HStack(spacing: 0) {
+                    ForEach(DashboardTab.allCases, id: \.self) { tab in
+                        Button {
+                            withAnimation(.easeInOut(duration: 0.2)) {
+                                activeTab = tab
+                            }
+                        } label: {
+                            VStack(spacing: 4) {
+                                Image(systemName: tab.systemImage)
+                                    .font(.system(size: 20))
+                                Text(tab.title)
+                                    .font(.system(size: 10, weight: .medium))
+                            }
+                            .foregroundColor(activeTab == tab ? Color.appIndigo : Color.appSlate400)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
                         }
-                    } label: {
-                        VStack(spacing: 4) {
-                            Image(systemName: tab.systemImage)
-                                .font(.system(size: 20))
-                            Text(tab.title)
-                                .font(.system(size: 10, weight: .medium))
-                        }
-                        .foregroundColor(activeTab == tab ? Color.appIndigo : Color.appSlate400)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
                     }
                 }
+                .background(Color.white)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
             }
-            .background(Color.white)
         }
         .background(Color.appSlate50)
+        .dismissKeyboardOnTap()
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            withAnimation(.easeInOut(duration: 0.2)) { isKeyboardVisible = true }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            withAnimation(.easeInOut(duration: 0.2)) { isKeyboardVisible = false }
+        }
     }
 }

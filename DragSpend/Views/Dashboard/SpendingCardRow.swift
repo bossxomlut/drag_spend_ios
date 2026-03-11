@@ -6,21 +6,37 @@ struct SpendingCardRow: View {
     @State private var editOpen = false
     @State private var deleteAlert = false
     @State private var justAdded = false
-    @State private var isDragging = false
 
     private var isExpense: Bool { card.type == .expense }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            // Icon + title
-            HStack(spacing: 6) {
+            // Icon + title + actions
+            HStack(alignment: .top, spacing: 4) {
                 Text(card.category?.icon ?? "📦")
-                    .font(.system(size: 18))
+                    .font(.system(size: 16))
                 Text(card.title)
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundColor(Color.appSlate700)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 2)
+                Menu {
+                    Button { editOpen = true } label: {
+                        Label("Chỉnh sửa thẻ", systemImage: "pencil")
+                    }
+                    Button(role: .destructive) { deleteAlert = true } label: {
+                        Label("Xóa thẻ", systemImage: "trash")
+                    }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundColor(Color.appSlate400)
+                        .frame(width: 22, height: 22)
+                        .background(Color.appSlate100)
+                        .clipShape(Circle())
+                }
+                .buttonStyle(.plain)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -83,24 +99,7 @@ struct SpendingCardRow: View {
                     lineWidth: 1
                 )
         )
-        .shadow(color: Color.black.opacity(isDragging ? 0.15 : 0.04), radius: isDragging ? 8 : 3, x: 0, y: isDragging ? 4 : 1)
-        .scaleEffect(isDragging ? 1.05 : 1.0)
-        .draggable(card) {
-            // Preview shown while dragging
-            cardDragPreview
-        }
-        .contextMenu {
-            Button {
-                editOpen = true
-            } label: {
-                Label("Chỉnh sửa thẻ", systemImage: "pencil")
-            }
-            Button(role: .destructive) {
-                deleteAlert = true
-            } label: {
-                Label("Xóa thẻ", systemImage: "trash")
-            }
-        }
+        .shadow(color: Color.black.opacity(0.04), radius: 3, x: 0, y: 1)
         .sheet(isPresented: $editOpen) {
             CreateCardSheet(editCard: card)
         }
@@ -112,23 +111,6 @@ struct SpendingCardRow: View {
         } message: {
             Text("Thẻ \"\(card.title)\" sẽ bị xóa vĩnh viễn.")
         }
-    }
-
-    private var cardDragPreview: some View {
-        VStack(spacing: 4) {
-            Text(card.category?.icon ?? "📦")
-                .font(.title2)
-            Text(card.title)
-                .font(.caption.weight(.semibold))
-                .foregroundColor(Color.appSlate700)
-            Text(formatCompact(card.defaultAmount))
-                .font(.caption.weight(.bold))
-                .foregroundColor(isExpense ? .red : .green)
-        }
-        .padding(10)
-        .background(Color.white)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .shadow(color: Color.black.opacity(0.2), radius: 8, x: 0, y: 4)
     }
 
     private func quickAdd() {

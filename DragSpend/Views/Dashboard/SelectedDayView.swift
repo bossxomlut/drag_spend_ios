@@ -2,10 +2,10 @@ import SwiftUI
 
 struct SelectedDayView: View {
     @EnvironmentObject var store: AppStore
-    @Binding var isDropTargeted: Bool
     @State private var editingTransaction: Transaction? = nil
     @State private var deleteTarget: Transaction? = nil
     @State private var isCopying = false
+    @State private var showCalendar = false
 
     var transactions: [Transaction] {
         store.transactionsByDate[store.selectedDate] ?? []
@@ -22,31 +22,13 @@ struct SelectedDayView: View {
             dayHeader
 
             // ── Transactions list ─────────────────────────────────
-            ZStack {
-                if transactions.isEmpty {
-                    emptyState
-                } else {
-                    transactionsList
-                }
-
-                // Drop highlight overlay
-                if isDropTargeted {
-                    RoundedRectangle(cornerRadius: 0)
-                        .fill(Color.appIndigo.opacity(0.08))
-                        .overlay(
-                            VStack(spacing: 8) {
-                                Image(systemName: "plus.circle.fill")
-                                    .font(.system(size: 32))
-                                    .foregroundColor(Color.appIndigo)
-                                Text("Thả để thêm giao dịch")
-                                    .font(.subheadline.weight(.medium))
-                                    .foregroundColor(Color.appIndigo)
-                            }
-                        )
-                        .ignoresSafeArea(edges: .bottom)
-                }
+            if transactions.isEmpty {
+                emptyState
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                transactionsList
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .onAppear {
             Task { await store.loadTransactions(for: store.selectedDate) }
@@ -56,6 +38,13 @@ struct SelectedDayView: View {
         }
         .sheet(item: $editingTransaction) { txn in
             EditTransactionSheet(transaction: txn)
+        }
+        .sheet(isPresented: $showCalendar) {
+            CalendarPickerSheet(
+                initialDate: DateUtils.dateFrom(string: store.selectedDate) ?? Date()
+            ) { picked in
+                store.selectedDate = DateUtils.string(from: picked)
+            }
         }
         .alert("Xóa giao dịch", isPresented: Binding(
             get: { deleteTarget != nil },
@@ -90,25 +79,36 @@ struct SelectedDayView: View {
                         .clipShape(Circle())
                 }
 
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 8) {
-                        Text(DateUtils.displayDayName(store.selectedDate))
-                            .font(.system(size: 18, weight: .bold))
-                            .foregroundColor(Color.appSlate800)
-                        if DateUtils.isToday(store.selectedDate) {
-                            Text("Hôm nay")
-                                .font(.system(size: 11, weight: .semibold))
-                                .foregroundColor(Color.appIndigo)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 2)
-                                .background(Color.appIndigo.opacity(0.1))
-                                .clipShape(Capsule())
+                // Date text — tap to open calendar
+                Button {
+                    showCalendar = true
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 8) {
+                            Text(DateUtils.displayDayName(store.selectedDate))
+                                .font(.system(size: 18, weight: .bold))
+                                .foregroundColor(Color.appSlate800)
+                            if DateUtils.isToday(store.selectedDate) {
+                                Text("Hôm nay")
+                                    .font(.system(size: 11, weight: .semibold))
+                                    .foregroundColor(Color.appIndigo)
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 2)
+                                    .background(Color.appIndigo.opacity(0.1))
+                                    .clipShape(Capsule())
+                            }
+                        }
+                        HStack(spacing: 4) {
+                            Text(DateUtils.displayFullDate(store.selectedDate))
+                                .font(.caption)
+                                .foregroundColor(Color.appSlate400)
+                            Image(systemName: "calendar")
+                                .font(.system(size: 10))
+                                .foregroundColor(Color.appSlate400)
                         }
                     }
-                    Text(DateUtils.displayFullDate(store.selectedDate))
-                        .font(.caption)
-                        .foregroundColor(Color.appSlate400)
                 }
+                .buttonStyle(.plain)
 
                 // Next day
                 Button {
@@ -201,7 +201,7 @@ struct SelectedDayView: View {
             Text("Chưa có giao dịch")
                 .font(.subheadline)
                 .foregroundColor(Color.appSlate400)
-            Text("Kéo thẻ từ bên dưới hoặc nhấn + để thêm")
+            Text("Nhấn (+) trên thẻ bên dưới để thêm nhanh")
                 .font(.caption)
                 .foregroundColor(Color.appSlate400.opacity(0.7))
                 .multilineTextAlignment(.center)
@@ -209,6 +209,59 @@ struct SelectedDayView: View {
         .padding()
     }
 }
+
+// MARK: - Calendar Picker Sheet
+
+private struct CalendarPickerSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var pickedDate: Date
+    let onConfirm: (Date) -> Void
+
+    init(initialDate: Date, onConfirm: @escaping (Date) -> Void) {
+        _pickedDate = State(initialValue: initialDate)
+        self.onConfirm = onConfirm
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            // Header bar
+            HStack {
+                Button("Hủy") { dismiss() }
+                    .font(.system(size: 15))
+                    .foregroundColor(Color.appSlate600)
+                Spacer()
+                Text("Chọn ngày")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundColor(Color.appSlate800)
+                Spacer()
+                Button("Xong") {
+                    onConfirm(pickedDate)
+                    dismiss()
+                }
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundColor(Color.appIndigo)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+
+            Divider()
+
+            DatePicker(
+                "",
+                selection: $pickedDate,
+                displayedComponents: .date
+            )
+            .datePickerStyle(.graphical)
+            .environment(\.locale, Locale(identifier: "vi_VN"))
+            .padding(.horizontal, 8)
+            .padding(.bottom, 8)
+        }
+        .presentationDetents([.medium])
+        .presentationDragIndicator(.visible)
+    }
+}
+
+// MARK: - Summary Chip
 
 private struct SummaryChip: View {
     let icon: String
@@ -225,3 +278,4 @@ private struct SummaryChip: View {
         .foregroundColor(color)
     }
 }
+

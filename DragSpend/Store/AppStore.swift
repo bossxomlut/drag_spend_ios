@@ -326,12 +326,17 @@ final class AppStore: ObservableObject {
             .eq("id", value: id)
             .execute()
 
+        // Re-fetch with category join so the UI reflects the latest state (incl. category icon/name)
+        let updated: Transaction = try await supabase
+            .from("transactions")
+            .select("*, category:categories(*)")
+            .eq("id", value: id)
+            .single()
+            .execute()
+            .value
+
         if var txns = transactionsByDate[date], let idx = txns.firstIndex(where: { $0.id == id }) {
-            txns[idx].title = title
-            txns[idx].amount = amount
-            txns[idx].type = type
-            txns[idx].categoryId = categoryId
-            txns[idx].note = note.flatMap { $0.isEmpty ? nil : $0 }
+            txns[idx] = updated
             transactionsByDate[date] = txns
         }
     }

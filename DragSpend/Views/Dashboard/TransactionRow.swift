@@ -42,37 +42,34 @@ struct TransactionRow: View {
             Text("\(transaction.type == .expense ? "-" : "+")\(formatCompact(transaction.amount))")
                 .font(.system(size: 14, weight: .bold))
                 .foregroundColor(transaction.type == .expense ? Color.appRed : Color.appGreen)
+
+            // Actions
+            HStack(spacing: 4) {
+                Button { onEdit() } label: {
+                    Image(systemName: "pencil")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundColor(Color.appSlate400)
+                        .frame(width: 28, height: 28)
+                        .background(Color.appSlate100)
+                        .clipShape(Circle())
+                }
+                .buttonStyle(.plain)
+                Button { onDelete() } label: {
+                    Image(systemName: "trash")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundColor(.red.opacity(0.6))
+                        .frame(width: 28, height: 28)
+                        .background(Color.red.opacity(0.07))
+                        .clipShape(Circle())
+                }
+                .buttonStyle(.plain)
+            }
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .background(Color.white)
         .clipShape(RoundedRectangle(cornerRadius: 12))
         .shadow(color: Color.black.opacity(0.04), radius: 3, x: 0, y: 1)
-        .contextMenu {
-            Button {
-                onEdit()
-            } label: {
-                Label("Chỉnh sửa", systemImage: "pencil")
-            }
-            Button(role: .destructive) {
-                onDelete()
-            } label: {
-                Label("Xóa", systemImage: "trash")
-            }
-        }
-        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-            Button(role: .destructive) {
-                onDelete()
-            } label: {
-                Label("Xóa", systemImage: "trash")
-            }
-            Button {
-                onEdit()
-            } label: {
-                Label("Sửa", systemImage: "pencil")
-            }
-            .tint(Color.appIndigo)
-        }
     }
 
     private var categoryColor: Color {

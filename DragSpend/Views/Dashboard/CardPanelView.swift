@@ -5,9 +5,14 @@ struct CardPanelView: View {
     @State private var search = ""
     @State private var showCreateCard = false
 
+    var addedCardIds: Set<UUID> {
+        Set((store.transactionsByDate[store.selectedDate] ?? []).compactMap { $0.sourceCardId })
+    }
+
     var expenseCards: [SpendingCard] {
         store.cards.filter {
             $0.type == .expense &&
+            !addedCardIds.contains($0.id) &&
             (search.isEmpty || $0.title.localizedCaseInsensitiveContains(search))
         }
     }
@@ -15,6 +20,7 @@ struct CardPanelView: View {
     var incomeCards: [SpendingCard] {
         store.cards.filter {
             $0.type == .income &&
+            !addedCardIds.contains($0.id) &&
             (search.isEmpty || $0.title.localizedCaseInsensitiveContains(search))
         }
     }
@@ -68,20 +74,35 @@ struct CardPanelView: View {
 
             // Cards scroll
             if store.cards.isEmpty && !store.isLoadingCards {
-                VStack(spacing: 10) {
+                HStack(spacing: 8) {
                     Image(systemName: "rectangle.stack")
-                        .font(.system(size: 28))
-                        .foregroundColor(Color.appSlate400.opacity(0.5))
+                        .font(.system(size: 14))
+                        .foregroundColor(Color.appSlate400.opacity(0.6))
                     Text("Chưa có thẻ nào")
-                        .font(.subheadline)
+                        .font(.system(size: 13))
                         .foregroundColor(Color.appSlate400)
-                    Button("Tạo thẻ đầu tiên") {
+                    Button("Tạo thẻ") {
                         showCreateCard = true
                     }
                     .font(.system(size: 13, weight: .medium))
                     .foregroundColor(Color.appIndigo)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 12)
+                .padding(.bottom, 10)
+            } else if expenseCards.isEmpty && incomeCards.isEmpty && !store.isLoadingCards {
+                // All cards already added to this day
+                HStack(spacing: 8) {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 14))
+                        .foregroundColor(.green.opacity(0.7))
+                    Text(search.isEmpty ? "Đã thêm tất cả thẻ vào ngày này" : "Không tìm thấy thẻ")
+                        .font(.system(size: 13))
+                        .foregroundColor(Color.appSlate400)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 12)
+                .padding(.bottom, 10)
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: 8) {
@@ -122,42 +143,12 @@ struct CardPanelView: View {
                                 }
                             }
                         }
-
-                        if expenseCards.isEmpty && incomeCards.isEmpty && !search.isEmpty {
-                            Text("Không tìm thấy thẻ")
-                                .font(.subheadline)
-                                .foregroundColor(Color.appSlate400)
-                                .frame(maxWidth: .infinity)
-                                .padding()
-                        }
                     }
                     .padding(.horizontal, 10)
                     .padding(.bottom, 10)
                 }
             }
 
-            // Add card footer
-            if !store.cards.isEmpty {
-                Button {
-                    showCreateCard = true
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "plus")
-                            .font(.system(size: 12))
-                        Text("Thêm thẻ mới")
-                            .font(.system(size: 12, weight: .medium))
-                    }
-                    .foregroundColor(Color.appSlate600)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 8)
-                            .stroke(Color.appSlate200, lineWidth: 1)
-                    )
-                }
-                .padding(.horizontal, 10)
-                .padding(.bottom, 6)
-            }
         }
         .background(Color.white)
         .sheet(isPresented: $showCreateCard) {
