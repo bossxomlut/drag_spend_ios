@@ -38,10 +38,19 @@ struct DragSpendApp: App {
 
 struct ContentView: View {
     @EnvironmentObject var store: AppStore
+    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
+    @AppStorage("appLanguage") private var appLanguage: String = "vi"
+
+    private var appLocale: Locale {
+        appLanguage == "en" ? Locale(identifier: "en") : Locale(identifier: "vi_VN")
+    }
 
     var body: some View {
         Group {
-            if store.isCheckingAuth {
+            if !hasCompletedOnboarding {
+                OnboardingView()
+                    .environment(\.locale, appLocale)
+            } else if store.isCheckingAuth {
                 SplashView()
             } else if store.isAuthenticated {
                 DashboardView()
@@ -49,6 +58,7 @@ struct ContentView: View {
                 LoginView()
             }
         }
+        .animation(.easeInOut(duration: 0.4), value: hasCompletedOnboarding)
         .animation(.easeInOut(duration: 0.3), value: store.isCheckingAuth)
         .animation(.easeInOut(duration: 0.3), value: store.isAuthenticated)
     }

@@ -33,6 +33,7 @@
 		F67C637D01DA83CEA6D15452 /* Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8093B14D2DEF7AB9B30887FF /* Extensions.swift */; };
 		AABB1100CCDD2233EEFF4402 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABB1100CCDD2233EEFF4401 /* SettingsView.swift */; };
 		CC001122DDEEFF3344556601 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = CC001122DDEEFF3344556600 /* Localizable.strings */; };
+		DD001122EEFF33445566AA01 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD001122EEFF33445566AA00 /* OnboardingView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -64,6 +65,7 @@
 		AABB1100CCDD2233EEFF4401 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		CC001122DDEEFF3344556602 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		CC001122DDEEFF3344556603 /* vi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = vi; path = vi.lproj/Localizable.strings; sourceTree = "<group>"; };
+		DD001122EEFF33445566AA00 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -117,9 +119,18 @@
 			children = (
 				9E809B320A509D3D3B283B9F /* Auth */,
 				D520704912D1AB0F76E78DD2 /* Dashboard */,
+				DD001122EEFF33445566AA02 /* Onboarding */,
 				AABB1100CCDD2233EEFF4403 /* Settings */,
 			);
 			path = Views;
+			sourceTree = "<group>";
+		};
+		DD001122EEFF33445566AA02 /* Onboarding */ = {
+			isa = PBXGroup;
+			children = (
+				DD001122EEFF33445566AA00 /* OnboardingView.swift */,
+			);
+			path = Onboarding;
 			sourceTree = "<group>";
 		};
 		AABB1100CCDD2233EEFF4403 /* Settings */ = {
@@ -308,6 +319,7 @@
 				6124EA16196AF13DE459FD72 /* SupabaseManager.swift in Sources */,
 				E6279C2F7543740743AEF858 /* TransactionRow.swift in Sources */,
 				AABB1100CCDD2233EEFF4402 /* SettingsView.swift in Sources */,
+				DD001122EEFF33445566AA01 /* OnboardingView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
