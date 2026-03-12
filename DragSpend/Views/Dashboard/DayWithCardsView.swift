@@ -23,6 +23,7 @@ struct DayWithCardsView: View {
     @State private var isDragging = false
     @State private var measuredCardPanelHeight: CGFloat = 52
     @State private var contentHeight: CGFloat = 0
+    @State private var autoExpandTask: Task<Void, Never>? = nil
 
     private let handleBarHeight: CGFloat = 28
     private let collapsedHeight: CGFloat = 52
@@ -94,6 +95,13 @@ struct DayWithCardsView: View {
             .onChange(of: contentHeight) { _ in
                 clampHeight(maxH: expandedStop)
             }
+            .onChange(of: store.selectedDate) { _ in
+                scheduleAutoExpand(midStop: midStop)
+            }
+            .onChange(of: store.transactionsByDate) { _ in
+                // Re-evaluate after transactions are loaded for the new date
+                scheduleAutoExpand(midStop: midStop)
+            }
         }
     }
 
@@ -141,6 +149,23 @@ struct DayWithCardsView: View {
                 cardPanelHeight = next
             }
             dragStartHeight = next
+        }
+    }
+
+    private func scheduleAutoExpand(midStop: CGFloat) {
+        autoExpandTask?.cancel()
+        autoExpandTask = Task {
+            try? await Task.sleep(nanoseconds: 400_000_000) // 0.4s debounce
+            guard !Task.isCancelled else { return }
+            let hasTransactions = !(store.transactionsByDate[store.selectedDate] ?? []).isEmpty
+            // Only expand when there are no transactions — never auto-collapse
+            guard !hasTransactions else { return }
+            await MainActor.run {
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.78)) {
+                    cardPanelHeight = midStop
+                }
+                dragStartHeight = midStop
+            }
         }
     }
 
