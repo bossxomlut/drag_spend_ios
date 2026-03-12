@@ -2,12 +2,12 @@ import SwiftUI
 
 struct SelectedDayView: View {
     var bottomPadding: CGFloat = 0
+    var externalDragTargeted: Bool = false
     @EnvironmentObject var store: AppStore
     @State private var editingTransaction: Transaction? = nil
     @State private var deleteTarget: Transaction? = nil
     @State private var isCopying = false
     @State private var showCalendar = false
-    @State private var isDragTargeted = false
     @StateObject private var debouncer = Debouncer()
 
     var transactions: [Transaction] {
@@ -32,19 +32,14 @@ struct SelectedDayView: View {
                 transactionsList
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-        }        .dropDestination(for: SpendingCard.self) { cards, _ in
-            guard let card = cards.first else { return false }
-            Task { _ = try? await store.createTransaction(from: card, date: store.selectedDate, amount: card.defaultAmount) }
-            return true
-        } isTargeted: { targeted in
-            withAnimation(.easeInOut(duration: 0.15)) { isDragTargeted = targeted }
         }
         .overlay(
             RoundedRectangle(cornerRadius: 0)
-                .stroke(Color.appIndigo.opacity(isDragTargeted ? 0.5 : 0), lineWidth: 2)
-                .animation(.easeInOut(duration: 0.15), value: isDragTargeted)
+                .stroke(Color.appIndigo.opacity(externalDragTargeted ? 0.5 : 0), lineWidth: 2)
+                .animation(.easeInOut(duration: 0.15), value: externalDragTargeted)
         )
-        .background(isDragTargeted ? Color.appIndigo.opacity(0.04) : Color.clear)        .onAppear {
+        .background(externalDragTargeted ? Color.appIndigo.opacity(0.04) : Color.clear)
+        .onAppear {
             Task { await store.loadTransactions(for: store.selectedDate) }
         }
         .onChange(of: store.selectedDate) { newDate in
@@ -293,4 +288,3 @@ private struct SummaryChip: View {
         .foregroundColor(color)
     }
 }
-

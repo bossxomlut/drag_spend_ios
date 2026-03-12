@@ -4,7 +4,19 @@ struct CardPanelView: View {
     @EnvironmentObject var store: AppStore
     @State private var search = ""
     @State private var showCreateCard = false
+    @State private var justAddedIds: Set<UUID> = []
+    @State private var cardFrames: [UUID: CGRect] = [:]
+    @State private var gestureMode: GestureMode = .pending
     let isCompact: Bool
+    let isCardDragEnabled: Bool
+    let isMeasurementOnly: Bool
+    let dropZoneFrame: CGRect
+    @Binding var isQuickDragTargeted: Bool
+    @Binding var ghostCard: SpendingCard?
+    @Binding var ghostStartCenter: CGPoint
+    @Binding var ghostAnchorOffset: CGSize
+    @Binding var ghostTranslation: CGSize
+    @Binding var isDraggingCard: Bool
 
     var addedCardIds: Set<UUID> {
         Set((store.transactionsByDate[store.selectedDate] ?? []).compactMap { $0.sourceCardId })
@@ -27,6 +39,44 @@ struct CardPanelView: View {
     }
 
     var body: some View {
+        let cardDragGesture = DragGesture(minimumDistance: 0, coordinateSpace: .named("dayWithCardsSpace"))
+            .onChanged { value in
+                switch gestureMode {
+                case .pending:
+                    let dx = value.translation.width
+                    let dy = value.translation.height
+                    if abs(dx) > abs(dy) + 2, abs(dx) > 2 {
+                        gestureMode = .scrolling
+                        return
+                    }
+                    guard dy < -2, abs(dy) > abs(dx) + 1 else { return }
+                    guard isCardDragEnabled else { return }
+                    guard beginDrag(startLocation: value.startLocation) else { return }
+                    gestureMode = .dragging
+                    ghostTranslation = value.translation
+                    let targeted = dropZoneFrame != .zero && dropZoneFrame.contains(value.location)
+                    if targeted != isQuickDragTargeted { isQuickDragTargeted = targeted }
+                case .scrolling:
+                    return
+                case .dragging:
+                    ghostTranslation = value.translation
+                    let targeted = dropZoneFrame != .zero && dropZoneFrame.contains(value.location)
+                    if targeted != isQuickDragTargeted { isQuickDragTargeted = targeted }
+                }
+            }
+            .onEnded { value in
+                defer {
+                    isQuickDragTargeted = false
+                    gestureMode = .pending
+                }
+                guard gestureMode == .dragging else { return }
+                let didDrop = dropZoneFrame.contains(value.location)
+                if didDrop, let card = ghostCard {
+                    quickAdd(card)
+                }
+                endDrag(didDrop: didDrop)
+            }
+
         VStack(spacing: 0) {
             // Header
             HStack(spacing: 8) {
@@ -106,7 +156,7 @@ struct CardPanelView: View {
                     .padding(.horizontal, 12)
                     .padding(.bottom, 10)
                 } else {
-                    ScrollView(.horizontal, showsIndicators: false) {
+                    let cardsScrollView = ScrollView(.horizontal, showsIndicators: false) {
                         HStack(alignment: .top, spacing: 8) {
                             // Expense section
                             if !expenseCards.isEmpty {
@@ -118,7 +168,27 @@ struct CardPanelView: View {
                                         .padding(.horizontal, 4)
                                     HStack(spacing: 6) {
                                         ForEach(expenseCards) { card in
-                                            SpendingCardRow(card: card)
+                                            if isMeasurementOnly {
+                                                SpendingCardRow(
+                                                    card: card,
+                                                    isJustAdded: justAddedIds.contains(card.id),
+                                                    onQuickAdd: { quickAdd(card) }
+                                                )
+                                            } else {
+                                                SpendingCardRow(
+                                                    card: card,
+                                                    isJustAdded: justAddedIds.contains(card.id),
+                                                    onQuickAdd: { quickAdd(card) }
+                                                )
+                                                .background(
+                                                    GeometryReader { proxy in
+                                                        Color.clear.preference(
+                                                            key: CardFramePreferenceKey.self,
+                                                            value: [card.id: proxy.frame(in: .named("dayWithCardsSpace"))]
+                                                        )
+                                                    }
+                                                )
+                                            }
                                         }
                                     }
                                 }
@@ -140,7 +210,27 @@ struct CardPanelView: View {
                                         .padding(.horizontal, 4)
                                     HStack(spacing: 6) {
                                         ForEach(incomeCards) { card in
-                                            SpendingCardRow(card: card)
+                                            if isMeasurementOnly {
+                                                SpendingCardRow(
+                                                    card: card,
+                                                    isJustAdded: justAddedIds.contains(card.id),
+                                                    onQuickAdd: { quickAdd(card) }
+                                                )
+                                            } else {
+                                                SpendingCardRow(
+                                                    card: card,
+                                                    isJustAdded: justAddedIds.contains(card.id),
+                                                    onQuickAdd: { quickAdd(card) }
+                                                )
+                                                .background(
+                                                    GeometryReader { proxy in
+                                                        Color.clear.preference(
+                                                            key: CardFramePreferenceKey.self,
+                                                            value: [card.id: proxy.frame(in: .named("dayWithCardsSpace"))]
+                                                        )
+                                                    }
+                                                )
+                                            }
                                         }
                                     }
                                 }
@@ -148,6 +238,18 @@ struct CardPanelView: View {
                         }
                         .padding(.horizontal, 10)
                         .padding(.bottom, 10)
+                    }
+
+                    if isMeasurementOnly {
+                        cardsScrollView
+                    } else {
+                        cardsScrollView
+                            .contentShape(Rectangle())
+                            .scrollDisabled(isDraggingCard)
+                            .simultaneousGesture(cardDragGesture)
+                            .onPreferenceChange(CardFramePreferenceKey.self) { frames in
+                                cardFrames = frames
+                            }
                     }
                 }
             }
@@ -158,4 +260,62 @@ struct CardPanelView: View {
             CreateCardSheet()
         }
     }
+
+    private func quickAdd(_ card: SpendingCard) {
+        guard !justAddedIds.contains(card.id) else { return }
+        let amount = card.defaultAmount
+        justAddedIds.insert(card.id)
+        Task {
+            _ = try? await store.createTransaction(from: card, date: store.selectedDate, amount: amount)
+            try? await Task.sleep(nanoseconds: 1_200_000_000)
+            await MainActor.run { justAddedIds.remove(card.id) }
+        }
+    }
+
+    private func cardId(at point: CGPoint) -> UUID? {
+        for (id, frame) in cardFrames where frame.contains(point) {
+            return id
+        }
+        return nil
+    }
+
+    private func beginDrag(startLocation: CGPoint) -> Bool {
+        guard let cardId = cardId(at: startLocation),
+              let frame = cardFrames[cardId],
+              let card = store.cards.first(where: { $0.id == cardId })
+        else { return false }
+        ghostCard = card
+        ghostStartCenter = CGPoint(x: frame.midX, y: frame.midY)
+        ghostAnchorOffset = CGSize(width: startLocation.x - frame.midX, height: startLocation.y - frame.midY)
+        ghostTranslation = .zero
+        isDraggingCard = true
+        return true
+    }
+
+    private func endDrag(didDrop: Bool) {
+        isDraggingCard = false
+        let animation: Animation = didDrop
+            ? .easeOut(duration: 0.12)
+            : .spring(response: 0.35, dampingFraction: 0.78)
+        withAnimation(animation) {
+            ghostTranslation = .zero
+        }
+        let delay: Double = didDrop ? 0.12 : 0.25
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+            ghostCard = nil
+        }
+    }
+}
+
+private struct CardFramePreferenceKey: PreferenceKey {
+    static var defaultValue: [UUID: CGRect] = [:]
+    static func reduce(value: inout [UUID: CGRect], nextValue: () -> [UUID: CGRect]) {
+        value.merge(nextValue(), uniquingKeysWith: { $1 })
+    }
+}
+
+private enum GestureMode {
+    case pending
+    case scrolling
+    case dragging
 }

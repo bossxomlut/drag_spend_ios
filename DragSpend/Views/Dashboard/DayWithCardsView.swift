@@ -24,10 +24,19 @@ struct DayWithCardsView: View {
     @State private var measuredCardPanelHeight: CGFloat = 52
     @State private var contentHeight: CGFloat = 0
     @State private var autoExpandTask: Task<Void, Never>? = nil
+    @State private var dropZoneFrame: CGRect = .zero
+    @State private var isQuickDragTargeted = false
+    @State private var ghostCard: SpendingCard? = nil
+    @State private var ghostStartCenter: CGPoint = .zero
+    @State private var ghostAnchorOffset: CGSize = .zero
+    @State private var ghostTranslation: CGSize = .zero
+    @State private var isDraggingCard = false
 
     private let handleBarHeight: CGFloat = 28
     private let collapsedHeight: CGFloat = 52
     private let snapStops: [CGFloat] = [52, 230, 370]
+    private let cardDragEnabledHeight: CGFloat = 60
+    private let coordinateSpaceName = "dayWithCardsSpace"
 
     var body: some View {
         GeometryReader { geo in
@@ -37,17 +46,44 @@ struct DayWithCardsView: View {
             let dynamicStops = uniqueStops([collapsedHeight, midStop, expandedStop])
             let sheetHeight = measuredCardPanelHeight + handleBarHeight
             let isCompact = cardPanelHeight <= collapsedHeight + 8
+            let isCardDragEnabled = cardPanelHeight > cardDragEnabledHeight
+            let baseDropZoneFrame: CGRect = dropZoneFrame == .zero
+                ? CGRect(origin: .zero, size: geo.size)
+                : dropZoneFrame
+            let activeDropZoneFrame: CGRect = CGRect(
+                x: baseDropZoneFrame.minX,
+                y: baseDropZoneFrame.minY,
+                width: baseDropZoneFrame.width,
+                height: max(0, baseDropZoneFrame.height - sheetHeight)
+            )
 
             ZStack(alignment: .bottom) {
                 // ── Full-screen transaction view ───────────────────
-                SelectedDayView(bottomPadding: sheetHeight)
+                SelectedDayView(bottomPadding: sheetHeight, externalDragTargeted: isQuickDragTargeted)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(
+                        GeometryReader { proxy in
+                            Color.clear
+                                .preference(key: DropZoneFrameKey.self, value: proxy.frame(in: .named(coordinateSpaceName)))
+                        }
+                    )
 
                 // ── Bottom sheet (card panel) ──────────────────────
                 VStack(spacing: 0) {
                     dragHandle(minH: collapsedHeight, maxH: expandedStop, stops: dynamicStops)
 
-                    CardPanelView(isCompact: isCompact)
+                    CardPanelView(
+                        isCompact: isCompact,
+                        isCardDragEnabled: isCardDragEnabled,
+                        isMeasurementOnly: false,
+                        dropZoneFrame: activeDropZoneFrame,
+                        isQuickDragTargeted: $isQuickDragTargeted,
+                        ghostCard: $ghostCard,
+                        ghostStartCenter: $ghostStartCenter,
+                        ghostAnchorOffset: $ghostAnchorOffset,
+                        ghostTranslation: $ghostTranslation,
+                        isDraggingCard: $isDraggingCard
+                    )
                         .frame(minHeight: collapsedHeight, maxHeight: cardPanelHeight, alignment: .top)
                         .background(
                             GeometryReader { proxy in
@@ -64,13 +100,39 @@ struct DayWithCardsView: View {
                         .fill(Color.appSurface)
                         .shadow(color: .black.opacity(0.12), radius: 8, x: 0, y: -3)
                 )
+
+                if let ghostCard {
+                    let ghostPosition = CGPoint(
+                        x: ghostStartCenter.x + ghostTranslation.width + ghostAnchorOffset.width,
+                        y: ghostStartCenter.y + ghostTranslation.height + ghostAnchorOffset.height
+                    )
+                    SpendingCardGhostView(card: ghostCard)
+                        .frame(width: 130)
+                        .position(ghostPosition)
+                        .opacity(0.98)
+                        .shadow(color: .black.opacity(0.12), radius: 8, x: 0, y: 4)
+                        .allowsHitTesting(false)
+                        .zIndex(10)
+                }
             }
+            .coordinateSpace(name: coordinateSpaceName)
             .onPreferenceChange(CardPanelHeightKey.self) { height in
                 guard height > 0 else { return }
                 measuredCardPanelHeight = height
             }
             .overlay(
-                CardPanelView(isCompact: false)
+                CardPanelView(
+                    isCompact: false,
+                    isCardDragEnabled: isCardDragEnabled,
+                    isMeasurementOnly: true,
+                    dropZoneFrame: activeDropZoneFrame,
+                    isQuickDragTargeted: $isQuickDragTargeted,
+                    ghostCard: $ghostCard,
+                    ghostStartCenter: $ghostStartCenter,
+                    ghostAnchorOffset: $ghostAnchorOffset,
+                    ghostTranslation: $ghostTranslation,
+                    isDraggingCard: $isDraggingCard
+                )
                     .fixedSize(horizontal: false, vertical: true)
                     .background(
                         GeometryReader { proxy in
@@ -85,6 +147,10 @@ struct DayWithCardsView: View {
             .onPreferenceChange(CardPanelContentHeightKey.self) { height in
                 guard height > 0 else { return }
                 contentHeight = height
+            }
+            .onPreferenceChange(DropZoneFrameKey.self) { frame in
+                guard frame != .zero else { return }
+                dropZoneFrame = frame
             }
             .onAppear {
                 clampHeight(maxH: expandedStop)
@@ -198,6 +264,13 @@ private struct CardPanelHeightKey: PreferenceKey {
 private struct CardPanelContentHeightKey: PreferenceKey {
     static var defaultValue: CGFloat = 0
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
+    }
+}
+
+private struct DropZoneFrameKey: PreferenceKey {
+    static var defaultValue: CGRect = .zero
+    static func reduce(value: inout CGRect, nextValue: () -> CGRect) {
         value = nextValue()
     }
 }

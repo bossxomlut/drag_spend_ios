@@ -16,13 +16,13 @@
 
 ## Tech Stack
 
-| Layer | Công nghệ |
-|-------|-----------|
-| UI | SwiftUI |
-| Backend | Supabase (PostgreSQL + Auth) |
-| Charts | Swift Charts (iOS 16+) |
+| Layer       | Công nghệ                                           |
+| ----------- | --------------------------------------------------- |
+| UI          | SwiftUI                                             |
+| Backend     | Supabase (PostgreSQL + Auth)                        |
+| Charts      | Swift Charts (iOS 16+)                              |
 | Drag & Drop | SwiftUI `.draggable` / `.dropDestination` (iOS 16+) |
-| State | `@ObservableObject` + `@EnvironmentObject` |
+| State       | `@ObservableObject` + `@EnvironmentObject`          |
 
 ## Yêu cầu
 
@@ -43,6 +43,7 @@
 ### 2. Thêm source files
 
 Copy toàn bộ thư mục `DragSpend/` trong repo này vào Xcode project:
+
 - Xóa file `ContentView.swift` mặc định
 - Kéo thả từng thư mục (`Models/`, `Store/`, `Services/`, `Utils/`, `Views/`) vào Xcode navigator
 - Chọn **"Create groups"** và check **"Copy items if needed"**
@@ -51,8 +52,8 @@ Copy toàn bộ thư mục `DragSpend/` trong repo này vào Xcode project:
 
 **File → Add Package Dependencies...**
 
-| Package | URL | Version |
-|---------|-----|---------|
+| Package        | URL                                                    | Version    |
+| -------------- | ------------------------------------------------------ | ---------- |
 | supabase-swift | `https://github.com/supabase-community/supabase-swift` | `>= 2.0.0` |
 
 Chọn product: **Supabase**
@@ -156,22 +157,27 @@ DragSpend/
 ```
 
 **Cách dùng:**
-1. Mở tab **"Hôm nay"** (đây là DayWithCardsView)  
-2. Phần dưới hiện danh sách thẻ  
-3. **Long press** một thẻ → kéo lên phần trên (vùng ngày)  
-4. Thả để tạo giao dịch tức thì  
-5. **Hoặc**: Nhấn nút **"+ vào ngày này"** dưới mỗi thẻ
+
+1. Mở tab **"Hôm nay"** (đây là DayWithCardsView)
+2. Phần dưới hiện danh sách thẻ
+3. **Long press** một thẻ → kéo lên phần trên (vùng ngày)
+4. Thả để tạo giao dịch tức thì
+5. **Hoặc**: Nhấn nút **"Thêm"** dưới mỗi thẻ
 
 ## Troubleshooting
 
 ### Lỗi "Cannot find type 'AnyJSON'"
+
 Đảm bảo đã import đúng product từ `supabase-swift`: chọn **Supabase** (không phải PostgREST riêng lẻ).
 
 ### Lỗi decode Supabase
+
 Kiểm tra model properties dùng camelCase khớp với snake_case trong DB. SDK tự động chuyển đổi.
 
 ### Drag & Drop không hoạt động trên Simulator
+
 Drag & Drop hoạt động tốt nhất trên device thật. Trên simulator, thử dùng chuột click giữ và kéo.
 
 ### Charts không hiển thị
+
 Đảm bảo deployment target >= iOS 16.0 (Swift Charts yêu cầu iOS 16+).

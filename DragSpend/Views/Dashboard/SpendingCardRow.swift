@@ -3,9 +3,10 @@ import SwiftUI
 struct SpendingCardRow: View {
     @EnvironmentObject var store: AppStore
     let card: SpendingCard
+    let isJustAdded: Bool
+    let onQuickAdd: () -> Void
     @State private var editOpen = false
     @State private var deleteAlert = false
-    @State private var justAdded = false
 
     private var isExpense: Bool { card.type == .expense }
 
@@ -73,18 +74,18 @@ struct SpendingCardRow: View {
 
             // Quick-add button
             Button {
-                quickAdd()
+                onQuickAdd()
             } label: {
                 HStack(spacing: 4) {
-                    Image(systemName: justAdded ? "checkmark" : "plus")
+                    Image(systemName: isJustAdded ? "checkmark" : "plus")
                         .font(.system(size: 11, weight: .bold))
-                    Text(justAdded ? "Đã thêm" : "+ vào ngày này")
+                    Text(isJustAdded ? "Đã thêm" : "Thêm")
                         .font(.system(size: 11, weight: .medium))
                 }
-                .foregroundColor(justAdded ? .green : Color.appIndigo)
+                .foregroundColor(isJustAdded ? .green : Color.appIndigo)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 5)
-                .background((justAdded ? Color.green : Color.appIndigo).opacity(0.08))
+                .background((isJustAdded ? Color.green : Color.appIndigo).opacity(0.08))
                 .clipShape(RoundedRectangle(cornerRadius: 6))
             }
         }
@@ -100,7 +101,6 @@ struct SpendingCardRow: View {
                 )
         )
         .shadow(color: Color.black.opacity(0.04), radius: 3, x: 0, y: 1)
-        .draggable(card)
         .sheet(isPresented: $editOpen) {
             CreateCardSheet(editCard: card)
         }
@@ -114,14 +114,58 @@ struct SpendingCardRow: View {
         }
     }
 
-    private func quickAdd() {
-        guard !justAdded else { return }
-        let amount = card.defaultAmount
-        justAdded = true
-        Task {
-            _ = try? await store.createTransaction(from: card, date: store.selectedDate, amount: amount)
-            try? await Task.sleep(nanoseconds: 1_200_000_000)
-            await MainActor.run { justAdded = false }
+}
+
+struct SpendingCardGhostView: View {
+    let card: SpendingCard
+
+    private var isExpense: Bool { card.type == .expense }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .top, spacing: 4) {
+                Text(card.category?.icon ?? "📦")
+                    .font(.system(size: 16))
+                Text(card.title)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundColor(Color.appSlate700)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 2)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            if let variants = card.variants, variants.count > 1 {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 4) {
+                        ForEach(variants.sorted(by: { $0.position < $1.position })) { v in
+                            Text(v.label.map { "\($0) \(formatCompact(v.amount))" } ?? formatCompact(v.amount))
+                                .font(.system(size: 10, weight: .medium))
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 3)
+                                .background(v.isDefault ? (isExpense ? Color.red.opacity(0.15) : Color.green.opacity(0.15)) : Color.appSlate100)
+                                .foregroundColor(v.isDefault ? (isExpense ? .red : .green) : Color.appSlate600)
+                                .clipShape(Capsule())
+                        }
+                    }
+                }
+            } else {
+                Text(formatCompact(card.defaultAmount))
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundColor(isExpense ? .red : .green)
+            }
         }
+        .padding(10)
+        .frame(width: 130)
+        .background(Color.appSurface)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(
+                    isExpense ? Color(hex: "#fecaca") : Color(hex: "#bbf7d0"),
+                    lineWidth: 1
+                )
+        )
+        .shadow(color: Color.black.opacity(0.04), radius: 3, x: 0, y: 1)
     }
 }
