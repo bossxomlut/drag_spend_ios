@@ -22,6 +22,7 @@ struct Profile: Codable, Identifiable {
     let id: UUID
     var name: String?
     var currency: String
+    var language: String?
     let createdAt: String
 }
 

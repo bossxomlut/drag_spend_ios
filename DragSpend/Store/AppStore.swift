@@ -11,6 +11,7 @@ final class AppStore: ObservableObject {
     @Published var isAuthenticated: Bool = false
     @Published var userId: UUID? = nil
     @Published var isCheckingAuth: Bool = true
+    @Published var needsLanguageSetup: Bool = false
 
     // MARK: - Selected date / view month
     @Published var selectedDate: String = DateUtils.todayString()
@@ -41,14 +42,17 @@ final class AppStore: ObservableObject {
                 if isCheckingAuth { isCheckingAuth = false }
                 if event == .signedIn || event == .initialSession, session != nil {
                     await ensureProfile()
-                    await loadCategories()
-                    await loadCards()
+                    if !needsLanguageSetup {
+                        await loadCategories()
+                        await loadCards()
+                    }
                 }
                 if event == .signedOut {
                     AppLog.event("Auth", "Đăng xuất  —  xóa toàn bộ dữ liệu local", logger: .auth)
                     self.categories = []
                     self.cards = []
                     self.transactionsByDate = [:]
+                    self.needsLanguageSetup = false
                 }
             }
         }
@@ -62,7 +66,6 @@ final class AppStore: ObservableObject {
             return
         }
         let uid = user.id
-        guard let uuid = UUID(uuidString: uid.uuidString) else { return }
 
         _ = try? await supabase
             .from("profiles")
@@ -71,29 +74,49 @@ final class AppStore: ObservableObject {
             .execute()
         AppLog.ok("Profile", "Upsert profile", res: "uid=\(uid.uuidString)", logger: .data)
 
-        // Seed categories if none
-        let catCount = (try? await supabase
-            .from("categories")
-            .select("id", head: true, count: .exact)
-            .execute().count) ?? 0
+        // Check if profile has a language set
+        struct LanguageRow: Decodable { let language: String? }
+        let row: LanguageRow? = try? await supabase
+            .from("profiles")
+            .select("language")
+            .eq("id", value: uid.uuidString)
+            .single()
+            .execute()
+            .value
 
-        if catCount == 0 {
-            AppLog.event("Profile", "Seed danh mục mặc định (chưa có danh mục nào)", logger: .data)
-            _ = try? await supabase.rpc("seed_default_categories", params: ["p_user_id": uuid]).execute()
-            await loadCategories()
+        if row?.language == nil {
+            AppLog.event("Profile", "Chưa có ngôn ngữ — yêu cầu chọn ngôn ngữ", logger: .data)
+            self.needsLanguageSetup = true
         }
+    }
 
-        // Seed default cards if none
-        let cardCount = (try? await supabase
-            .from("spending_cards")
-            .select("id", head: true, count: .exact)
-            .execute().count) ?? 0
+    func completeLanguageSetup(language: String) async throws {
+        AppLog.start("Profile", "Khởi tạo dữ liệu", req: "lang=\(language)", logger: .data)
+        guard let user = try? await supabase.auth.user() else { return }
+        let uid = user.id
 
-        if cardCount == 0 {
-            AppLog.event("Profile", "Seed thẻ mặc định (chưa có thẻ nào)", logger: .data)
-            _ = try? await supabase.rpc("seed_default_cards", params: ["p_user_id": uuid]).execute()
-            await loadCards()
+        struct Params: Encodable {
+            let userId: String
+            let name: String?
+            let language: String
+            enum CodingKeys: String, CodingKey {
+                case userId = "p_user_id"
+                case name = "p_name"
+                case language = "p_language"
+            }
         }
+        try await supabase
+            .rpc("ensure_user_seeded", params: Params(
+                userId: uid.uuidString,
+                name: user.userMetadata["name"]?.stringValue,
+                language: language
+            ))
+            .execute()
+
+        AppLog.ok("Profile", "ensure_user_seeded thành công", res: "lang=\(language)", logger: .data)
+        self.needsLanguageSetup = false
+        await loadCategories()
+        await loadCards()
     }
 
     // MARK: - Categories

@@ -4,8 +4,6 @@ struct OnboardingView: View {
     @AppStorage("appLanguage") private var appLanguage: String = "vi"
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
 
-    // Track local selection before committing
-    @State private var selectedLanguage: String = "vi"
     @State private var currentPage: Int = 0
 
     private let pages: [OnboardingPage] = [
@@ -32,7 +30,7 @@ struct OnboardingView: View {
         ),
     ]
 
-    var isVi: Bool { selectedLanguage == "vi" }
+    var isVi: Bool { appLanguage == "vi" }
 
     var body: some View {
         ZStack {
@@ -45,17 +43,13 @@ struct OnboardingView: View {
                         pageView(pages[index])
                             .tag(index)
                     }
-
-                    // Language pick page (last)
-                    languagePickerPage
-                        .tag(pages.count)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 .animation(.easeInOut, value: currentPage)
 
                 // ── Dots ──────────────────────────────────────
                 HStack(spacing: 7) {
-                    ForEach(0...pages.count, id: \.self) { i in
+                    ForEach(0..<pages.count, id: \.self) { i in
                         Capsule()
                             .fill(currentPage == i ? Color.appIndigo : Color.appSlate200)
                             .frame(width: currentPage == i ? 20 : 7, height: 7)
@@ -66,7 +60,7 @@ struct OnboardingView: View {
 
                 // ── Action buttons ────────────────────────────
                 VStack(spacing: 12) {
-                    if currentPage < pages.count {
+                    if currentPage < pages.count - 1 {
                         Button {
                             withAnimation { currentPage += 1 }
                         } label: {
@@ -84,7 +78,6 @@ struct OnboardingView: View {
 
                         if currentPage == 0 {
                             Button {
-                                appLanguage = selectedLanguage
                                 hasCompletedOnboarding = true
                             } label: {
                                 Text(isVi ? "Bỏ qua" : "Skip")
@@ -94,7 +87,6 @@ struct OnboardingView: View {
                         }
                     } else {
                         Button {
-                            appLanguage = selectedLanguage
                             hasCompletedOnboarding = true
                         } label: {
                             Text(isVi ? "Bắt đầu" : "Get Started")
@@ -111,7 +103,6 @@ struct OnboardingView: View {
                 .padding(.bottom, 48)
             }
         }
-        .onAppear { selectedLanguage = appLanguage }
     }
 
     // MARK: - Feature page
@@ -148,90 +139,6 @@ struct OnboardingView: View {
         }
     }
 
-    // MARK: - Language picker page
-
-    private var languagePickerPage: some View {
-        VStack(spacing: 28) {
-            Spacer()
-
-            ZStack {
-                Circle()
-                    .fill(Color.appIndigo.opacity(0.1))
-                    .frame(width: 120, height: 120)
-                Image(systemName: "globe")
-                    .font(.system(size: 48, weight: .semibold))
-                    .foregroundColor(Color.appIndigo)
-            }
-
-            VStack(spacing: 12) {
-                Text(isVi ? "Chọn ngôn ngữ" : "Choose Language")
-                    .font(.system(size: 26, weight: .bold))
-                    .foregroundColor(Color.appSlate800)
-
-                Text(isVi ? "Bạn có thể thay đổi sau trong Cài đặt." : "You can change this later in Settings.")
-                    .font(.system(size: 16))
-                    .foregroundColor(Color.appSlate400)
-                    .multilineTextAlignment(.center)
-            }
-            .padding(.horizontal, 32)
-
-            VStack(spacing: 12) {
-                languageOption(code: "vi", flag: "🇻🇳", name: "Tiếng Việt", subtitle: "Vietnamese")
-                languageOption(code: "en", flag: "🇬🇧", name: "English", subtitle: "Tiếng Anh")
-            }
-            .padding(.horizontal, 28)
-
-            Spacer()
-            Spacer()
-        }
-    }
-
-    private func languageOption(code: String, flag: String, name: String, subtitle: String) -> some View {
-        Button {
-            withAnimation(.spring(response: 0.25)) {
-                selectedLanguage = code
-            }
-        } label: {
-            HStack(spacing: 14) {
-                Text(flag)
-                    .font(.system(size: 32))
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(name)
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundColor(Color.appSlate800)
-                    Text(subtitle)
-                        .font(.system(size: 13))
-                        .foregroundColor(Color.appSlate400)
-                }
-
-                Spacer()
-
-                ZStack {
-                    Circle()
-                        .stroke(selectedLanguage == code ? Color.appIndigo : Color.appSlate200, lineWidth: 2)
-                        .frame(width: 22, height: 22)
-                    if selectedLanguage == code {
-                        Circle()
-                            .fill(Color.appIndigo)
-                            .frame(width: 13, height: 13)
-                    }
-                }
-            }
-            .padding(.horizontal, 18)
-            .padding(.vertical, 16)
-            .background(
-                RoundedRectangle(cornerRadius: 14)
-                    .fill(selectedLanguage == code ? Color.appIndigo.opacity(0.06) : Color.white)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 14)
-                            .stroke(selectedLanguage == code ? Color.appIndigo.opacity(0.4) : Color.clear, lineWidth: 1.5)
-                    )
-            )
-            .shadow(color: Color.black.opacity(0.04), radius: 4, x: 0, y: 2)
-        }
-        .buttonStyle(.plain)
-    }
 }
 
 // MARK: - Data model

@@ -3,12 +3,15 @@ import Supabase
 
 struct RegisterView: View {
     @Environment(\.dismiss) private var dismiss
+    @AppStorage("appLanguage") private var appLanguage: String = "vi"
     @State private var name = ""
     @State private var email = ""
     @State private var password = ""
     @State private var confirmPassword = ""
     @State private var isLoading = false
     @State private var errorMessage: String?
+
+    private var t: RegisterStrings { .forLang(appLanguage) }
 
     var body: some View {
         NavigationStack {
@@ -24,10 +27,10 @@ struct RegisterView: View {
                                 .font(.system(size: 24, weight: .semibold))
                                 .foregroundColor(.white)
                         }
-                        Text("Tạo tài khoản")
+                        Text(t.title)
                             .font(.system(size: 22, weight: .bold))
                             .foregroundColor(Color.appSlate800)
-                        Text("Bắt đầu quản lý chi tiêu ngay hôm nay")
+                        Text(t.subtitle)
                             .font(.subheadline)
                             .foregroundColor(Color.appSlate400)
                             .multilineTextAlignment(.center)
@@ -36,8 +39,8 @@ struct RegisterView: View {
 
                     VStack(spacing: 16) {
                         // Name
-                        FormField(label: "Tên của bạn", placeholder: "Nguyễn Văn A") {
-                            TextField("Nguyễn Văn A", text: $name)
+                        FormField(label: t.name, placeholder: t.namePlaceholder) {
+                            TextField(t.namePlaceholder, text: $name)
                                 .textContentType(.name)
                         }
 
@@ -51,14 +54,14 @@ struct RegisterView: View {
                         }
 
                         // Password
-                        FormField(label: "Mật khẩu", placeholder: "Tối thiểu 6 ký tự") {
-                            SecureField("Tối thiểu 6 ký tự", text: $password)
+                        FormField(label: t.passwordLabel, placeholder: t.passwordPlaceholder) {
+                            SecureField(t.passwordPlaceholder, text: $password)
                                 .textContentType(.newPassword)
                         }
 
                         // Confirm password
-                        FormField(label: "Xác nhận mật khẩu", placeholder: "Nhập lại mật khẩu") {
-                            SecureField("Nhập lại mật khẩu", text: $confirmPassword)
+                        FormField(label: t.confirmLabel, placeholder: t.confirmPlaceholder) {
+                            SecureField(t.confirmPlaceholder, text: $confirmPassword)
                                 .textContentType(.newPassword)
                         }
 
@@ -77,7 +80,7 @@ struct RegisterView: View {
                                         .progressViewStyle(CircularProgressViewStyle(tint: .white))
                                         .scaleEffect(0.9)
                                 }
-                                Text(isLoading ? "Đang tạo tài khoản..." : "Đăng ký")
+                                Text(isLoading ? t.loading : t.submit)
                                     .font(.system(size: 16, weight: .semibold))
                             }
                             .frame(maxWidth: .infinity)
@@ -90,7 +93,7 @@ struct RegisterView: View {
                         .opacity((isLoading || !isFormValid) ? 0.6 : 1)
                     }
                     .padding(20)
-                    .background(Color.white)
+                    .background(Color.appSurface)
                     .clipShape(RoundedRectangle(cornerRadius: 16))
                     .shadow(color: Color.black.opacity(0.06), radius: 10, x: 0, y: 4)
                 }
@@ -101,8 +104,11 @@ struct RegisterView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Đóng") { dismiss() }
+                    Button(t.close) { dismiss() }
                         .foregroundColor(Color.appIndigo)
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    LangToggle()
                 }
             }
         }
@@ -114,7 +120,7 @@ struct RegisterView: View {
 
     private func handleRegister() {
         guard isFormValid else {
-            errorMessage = password != confirmPassword ? "Mật khẩu không khớp" : "Vui lòng điền đầy đủ thông tin"
+            errorMessage = password != confirmPassword ? t.errorMismatch : t.errorIncomplete
             return
         }
         isLoading = true
@@ -134,6 +140,58 @@ struct RegisterView: View {
             }
             await MainActor.run { isLoading = false }
         }
+    }
+}
+
+// MARK: - Localization
+
+private struct RegisterStrings {
+    let title: String
+    let subtitle: String
+    let name: String
+    let namePlaceholder: String
+    let passwordLabel: String
+    let passwordPlaceholder: String
+    let confirmLabel: String
+    let confirmPlaceholder: String
+    let submit: String
+    let loading: String
+    let close: String
+    let errorMismatch: String
+    let errorIncomplete: String
+
+    static func forLang(_ lang: String) -> RegisterStrings {
+        lang == "en"
+        ? RegisterStrings(
+            title: "Create account",
+            subtitle: "Start tracking your expenses today",
+            name: "Your name",
+            namePlaceholder: "John Doe",
+            passwordLabel: "Password",
+            passwordPlaceholder: "At least 6 characters",
+            confirmLabel: "Confirm password",
+            confirmPlaceholder: "Re-enter password",
+            submit: "Sign up",
+            loading: "Creating account...",
+            close: "Close",
+            errorMismatch: "Passwords do not match",
+            errorIncomplete: "Please fill in all fields"
+          )
+        : RegisterStrings(
+            title: "Tạo tài khoản",
+            subtitle: "Bắt đầu quản lý chi tiêu ngay hôm nay",
+            name: "Tên của bạn",
+            namePlaceholder: "Nguyễn Văn A",
+            passwordLabel: "Mật khẩu",
+            passwordPlaceholder: "Tối thiểu 6 ký tự",
+            confirmLabel: "Xác nhận mật khẩu",
+            confirmPlaceholder: "Nhập lại mật khẩu",
+            submit: "Đăng ký",
+            loading: "Đang tạo tài khoản...",
+            close: "Đóng",
+            errorMismatch: "Mật khẩu không khớp",
+            errorIncomplete: "Vui lòng điền đầy đủ thông tin"
+          )
     }
 }
 

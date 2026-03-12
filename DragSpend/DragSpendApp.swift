@@ -38,6 +38,7 @@ struct DragSpendApp: App {
 
 struct ContentView: View {
     @EnvironmentObject var store: AppStore
+    @AppStorage("hasSelectedLanguage") private var hasSelectedLanguage: Bool = false
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
     @AppStorage("appLanguage") private var appLanguage: String = "vi"
 
@@ -47,11 +48,16 @@ struct ContentView: View {
 
     var body: some View {
         Group {
-            if !hasCompletedOnboarding {
+            if !hasSelectedLanguage {
+                FirstLaunchLanguageView()
+                    .environment(\.locale, appLocale)
+            } else if !hasCompletedOnboarding {
                 OnboardingView()
                     .environment(\.locale, appLocale)
             } else if store.isCheckingAuth {
                 SplashView()
+            } else if store.isAuthenticated && store.needsLanguageSetup {
+                LanguageSetupView()
             } else if store.isAuthenticated {
                 DashboardView()
             } else {

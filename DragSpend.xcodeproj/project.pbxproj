@@ -36,6 +36,8 @@
 		AABB1100CCDD2233EEFF4402 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABB1100CCDD2233EEFF4401 /* SettingsView.swift */; };
 		CC001122DDEEFF3344556601 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = CC001122DDEEFF3344556600 /* Localizable.strings */; };
 		DD001122EEFF33445566AA01 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD001122EEFF33445566AA00 /* OnboardingView.swift */; };
+		FF112233AABB44556677AA01 /* LanguageSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF112233AABB44556677AA00 /* LanguageSetupView.swift */; };
+		FF223344BBCC55667788BB01 /* FirstLaunchLanguageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF223344BBCC55667788BB00 /* FirstLaunchLanguageView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -70,6 +72,8 @@
 		CC001122DDEEFF3344556602 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		CC001122DDEEFF3344556603 /* vi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = vi; path = vi.lproj/Localizable.strings; sourceTree = "<group>"; };
 		DD001122EEFF33445566AA00 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		FF112233AABB44556677AA00 /* LanguageSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSetupView.swift; sourceTree = "<group>"; };
+		FF223344BBCC55667788BB00 /* FirstLaunchLanguageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirstLaunchLanguageView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -135,6 +139,7 @@
 			isa = PBXGroup;
 			children = (
 				DD001122EEFF33445566AA00 /* OnboardingView.swift */,
+				FF223344BBCC55667788BB00 /* FirstLaunchLanguageView.swift */,
 			);
 			path = Onboarding;
 			sourceTree = "<group>";
@@ -160,6 +165,7 @@
 			children = (
 				08B4C60E9EF1DB1105865227 /* LoginView.swift */,
 				8BF331645807BA20C925358D /* RegisterView.swift */,
+				FF112233AABB44556677AA00 /* LanguageSetupView.swift */,
 			);
 			path = Auth;
 			sourceTree = "<group>";
@@ -328,6 +334,8 @@
 				E6279C2F7543740743AEF858 /* TransactionRow.swift in Sources */,
 				AABB1100CCDD2233EEFF4402 /* SettingsView.swift in Sources */,
 				DD001122EEFF33445566AA01 /* OnboardingView.swift in Sources */,
+				FF112233AABB44556677AA01 /* LanguageSetupView.swift in Sources */,
+				FF223344BBCC55667788BB01 /* FirstLaunchLanguageView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
