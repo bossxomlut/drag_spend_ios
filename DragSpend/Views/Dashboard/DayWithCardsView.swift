@@ -1,42 +1,178 @@
 import SwiftUI
 
-/// Main "Day" tab layout — shows the selected day's transactions (top)
-/// and the spending card panel (bottom). Tap (+) on a card to add it.
+// MARK: - Top-corners-only rounded shape
+private struct TopRounded: Shape {
+    let radius: CGFloat
+    func path(in rect: CGRect) -> Path {
+        Path(UIBezierPath(
+            roundedRect: rect,
+            byRoundingCorners: [.topLeft, .topRight],
+            cornerRadii: CGSize(width: radius, height: radius)
+        ).cgPath)
+    }
+}
+
+/// Main "Day" tab layout — SelectedDayView filling the full height,
+/// with a draggable bottom-sheet style CardPanel overlaid on top (like
+/// Flutter's DraggableScrollableSheet).
 struct DayWithCardsView: View {
     @EnvironmentObject var store: AppStore
 
-    private var addedCardIds: Set<UUID> {
-        Set((store.transactionsByDate[store.selectedDate] ?? []).compactMap { $0.sourceCardId })
-    }
+    @State private var cardPanelHeight: CGFloat = 52
+    @State private var dragStartHeight: CGFloat = 52
+    @State private var isDragging = false
+    @State private var measuredCardPanelHeight: CGFloat = 52
+    @State private var contentHeight: CGFloat = 0
 
-    private var hasVisibleCards: Bool {
-        store.cards.contains { !addedCardIds.contains($0.id) }
-    }
+    private let handleBarHeight: CGFloat = 28
+    private let collapsedHeight: CGFloat = 52
+    private let snapStops: [CGFloat] = [52, 230, 370]
 
     var body: some View {
         GeometryReader { geo in
-            VStack(spacing: 0) {
-                // ── Top: Selected Day ─────────────────────────────
-                // When cards are visible give the panel a fixed slice; otherwise
-                // the panel sizes itself to fit its compact content.
-                if hasVisibleCards {
-                    SelectedDayView()
-                        .frame(height: geo.size.height - 230)
+            let hardMaxH = min(geo.size.height * 0.75, snapStops.last ?? 370)
+            let expandedStop = max(collapsedHeight, min(contentHeight > 0 ? contentHeight : hardMaxH, hardMaxH))
+            let midStop = min(snapStops.count > 1 ? snapStops[1] : collapsedHeight, expandedStop)
+            let dynamicStops = uniqueStops([collapsedHeight, midStop, expandedStop])
+            let sheetHeight = measuredCardPanelHeight + handleBarHeight
+            let isCompact = cardPanelHeight <= collapsedHeight + 8
 
-                    Divider()
+            ZStack(alignment: .bottom) {
+                // ── Full-screen transaction view ───────────────────
+                SelectedDayView(bottomPadding: sheetHeight)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-                    CardPanelView()
-                        .frame(height: 230)
-                } else {
-                    SelectedDayView()
-                        .frame(maxHeight: .infinity)
+                // ── Bottom sheet (card panel) ──────────────────────
+                VStack(spacing: 0) {
+                    dragHandle(minH: collapsedHeight, maxH: expandedStop, stops: dynamicStops)
 
-                    Divider()
-
-                    CardPanelView()
+                    CardPanelView(isCompact: isCompact)
+                        .frame(minHeight: collapsedHeight, maxHeight: cardPanelHeight, alignment: .top)
+                        .background(
+                            GeometryReader { proxy in
+                                Color.clear
+                                    .preference(key: CardPanelHeightKey.self, value: proxy.size.height)
+                            }
+                        )
                 }
+                .frame(maxWidth: .infinity)
+                // clip content to rounded top corners
+                .clipShape(TopRounded(radius: 16))
+                .background(
+                    TopRounded(radius: 16)
+                        .fill(Color.appSurface)
+                        .shadow(color: .black.opacity(0.12), radius: 8, x: 0, y: -3)
+                )
             }
-            .animation(.easeInOut(duration: 0.2), value: hasVisibleCards)
+            .onPreferenceChange(CardPanelHeightKey.self) { height in
+                guard height > 0 else { return }
+                measuredCardPanelHeight = height
+            }
+            .overlay(
+                CardPanelView(isCompact: false)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .background(
+                        GeometryReader { proxy in
+                            Color.clear
+                                .preference(key: CardPanelContentHeightKey.self, value: proxy.size.height)
+                        }
+                    )
+                    .opacity(0)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            )
+            .onPreferenceChange(CardPanelContentHeightKey.self) { height in
+                guard height > 0 else { return }
+                contentHeight = height
+            }
+            .onAppear {
+                clampHeight(maxH: expandedStop)
+            }
+            .onChange(of: geo.size.height) { _ in
+                clampHeight(maxH: expandedStop)
+            }
+            .onChange(of: contentHeight) { _ in
+                clampHeight(maxH: expandedStop)
+            }
         }
+    }
+
+    // MARK: - Drag Handle
+
+    @ViewBuilder
+    private func dragHandle(minH: CGFloat, maxH: CGFloat, stops: [CGFloat]) -> some View {
+        ZStack {
+            Capsule()
+                .fill(Color.appSlate400.opacity(0.45))
+                .frame(width: 40, height: 4)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: handleBarHeight)
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture(minimumDistance: 4, coordinateSpace: .global)
+                .onChanged { value in
+                    // Capture start height once per gesture (even mid-animation)
+                    if !isDragging {
+                        isDragging = true
+                        dragStartHeight = cardPanelHeight
+                    }
+                    let proposed = dragStartHeight - value.translation.height
+                    cardPanelHeight = min(max(proposed, minH), maxH)
+                }
+                .onEnded { _ in
+                    isDragging = false
+                    let nearest = stops
+                        .filter { $0 >= minH && $0 <= maxH }
+                        .min(by: { abs($0 - cardPanelHeight) < abs($1 - cardPanelHeight) })
+                        ?? cardPanelHeight
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) {
+                        cardPanelHeight = nearest
+                    }
+                    dragStartHeight = nearest
+                }
+        )
+        .onTapGesture {
+            let availableStops = stops.filter { $0 >= collapsedHeight && $0 <= maxH }
+            guard !availableStops.isEmpty else { return }
+            guard let idx = availableStops.firstIndex(where: { abs($0 - cardPanelHeight) < 20 }) else { return }
+            let next = availableStops[(idx + 1) % availableStops.count]
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) {
+                cardPanelHeight = next
+            }
+            dragStartHeight = next
+        }
+    }
+
+    private func clampHeight(maxH: CGFloat) {
+        let clamped = min(max(cardPanelHeight, collapsedHeight), maxH)
+        if clamped != cardPanelHeight {
+            cardPanelHeight = clamped
+        }
+        dragStartHeight = cardPanelHeight
+    }
+
+    private func uniqueStops(_ stops: [CGFloat]) -> [CGFloat] {
+        var result: [CGFloat] = []
+        for s in stops {
+            if !result.contains(where: { abs($0 - s) < 0.5 }) {
+                result.append(s)
+            }
+        }
+        return result
+    }
+}
+
+private struct CardPanelHeightKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
+    }
+}
+
+private struct CardPanelContentHeightKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
     }
 }
