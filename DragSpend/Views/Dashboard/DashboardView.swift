@@ -7,12 +7,11 @@ struct DashboardView: View {
     @State private var isKeyboardVisible = false
 
     enum DashboardTab: CaseIterable {
-        case day, month, report
+        case day, report
 
         var title: String {
             switch self {
             case .day: return "Hôm nay"
-            case .month: return "Tháng"
             case .report: return "Báo cáo"
             }
         }
@@ -20,7 +19,6 @@ struct DashboardView: View {
         var systemImage: String {
             switch self {
             case .day: return "calendar.day.timeline.left"
-            case .month: return "calendar"
             case .report: return "chart.bar.fill"
             }
         }
@@ -38,11 +36,6 @@ struct DashboardView: View {
                 switch activeTab {
                 case .day:
                     DayWithCardsView()
-                case .month:
-                    MonthlyCalendarView()
-                        .onAppear {
-                            Task { await store.loadMonthlyTransactions(for: store.viewMonth) }
-                        }
                 case .report:
                     ReportView()
                         .onAppear {
