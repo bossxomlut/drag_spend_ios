@@ -313,13 +313,13 @@ struct SettingsView: View {
             } message: {
                 Text("Bạn có chắc muốn đăng xuất không?")
             }
-            .alert("Xóa tài khoản", isPresented: $showDeleteAlert) {
-                Button("Xóa vĩnh viễn", role: .destructive) {
+            .alert("Xoá tài khoản", isPresented: $showDeleteAlert) {
+                Button("Xoá tài khoản của tôi", role: .destructive) {
                     Task { await deleteAccount() }
                 }
-                Button("Hủy", role: .cancel) {}
+                Button("Huỷ", role: .cancel) {}
             } message: {
-                Text("Toàn bộ dữ liệu (giao dịch, thẻ, danh mục) sẽ bị xóa vĩnh viễn và không thể khôi phục.")
+                Text("Tài khoản của bạn sẽ bị đánh dấu chờ xoá. Toàn bộ dữ liệu sẽ bị xoá vĩnh viễn sau 30 ngày.\n\nNếu bạn thay đổi ý định, hãy liên hệ bossxomlut@gmail.com trong vòng 30 ngày để khôi phục.")
             }
         }
     }
@@ -436,21 +436,20 @@ struct SettingsView: View {
 
     private func deleteAccount() async {
         isDeletingAccount = true
-        guard let uid = store.userId else { isDeletingAccount = false; return }
+        guard let user = try? await supabase.auth.user() else {
+            isDeletingAccount = false
+            return
+        }
 
-        // Delete all user data in order (transactions → cards → categories → profile)
-        let idStr = uid.uuidString
-        _ = try? await supabase.from("transactions").delete().eq("user_id", value: idStr).execute()
-        _ = try? await supabase.from("card_variants")
-            .delete()
-            .in("card_id", values: (try? await supabase
-                .from("spending_cards").select("id").eq("user_id", value: idStr)
-                .execute().value as [[String: String]])?.compactMap { $0["id"] } ?? [])
+        let now = Date()
+        let iso = ISO8601DateFormatter().string(from: now)
+        _ = try? await supabase
+            .from("profiles")
+            .update(["deleted_at": iso])
+            .eq("id", value: user.id.uuidString)
             .execute()
-        _ = try? await supabase.from("spending_cards").delete().eq("user_id", value: idStr).execute()
-        _ = try? await supabase.from("categories").delete().eq("user_id", value: idStr).execute()
-        _ = try? await supabase.from("profiles").delete().eq("id", value: idStr).execute()
 
+        store.pendingDeletionDate = now
         cancelReminder()
         try? await supabase.auth.signOut()
         isDeletingAccount = false

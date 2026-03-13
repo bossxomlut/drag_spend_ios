@@ -11,7 +11,9 @@ final class AppStore: ObservableObject {
     @Published var isAuthenticated: Bool = false
     @Published var userId: UUID? = nil
     @Published var isCheckingAuth: Bool = true
+    @Published var isCheckingAccountStatus: Bool = false
     @Published var needsLanguageSetup: Bool = false
+    @Published var pendingDeletionDate: Date? = nil
 
     // MARK: - Selected date / view month
     @Published var selectedDate: String = DateUtils.todayString()
@@ -41,8 +43,9 @@ final class AppStore: ObservableObject {
                 // First event is always initialSession — auth state is now known
                 if isCheckingAuth { isCheckingAuth = false }
                 if event == .signedIn || event == .initialSession, session != nil {
+                    self.isCheckingAccountStatus = true
                     await ensureProfile()
-                    if !needsLanguageSetup {
+                    if !needsLanguageSetup && pendingDeletionDate == nil {
                         await loadCategories()
                         await loadCards()
                     }
@@ -53,6 +56,7 @@ final class AppStore: ObservableObject {
                     self.cards = []
                     self.transactionsByDate = [:]
                     self.needsLanguageSetup = false
+                    self.isCheckingAccountStatus = false
                 }
             }
         }
@@ -61,11 +65,34 @@ final class AppStore: ObservableObject {
     // MARK: - Profile
     func ensureProfile() async {
         AppLog.start("Profile", "Kiểm tra & khởi tạo profile", logger: .data)
+        defer { self.isCheckingAccountStatus = false }
         guard let user = try? await supabase.auth.user() else {
             AppLog.warn("Profile", "Không tìm thấy user trong session", logger: .auth)
             return
         }
         let uid = user.id
+
+        // Check profile BEFORE upsert to detect soft-deleted accounts
+        struct ProfileRow: Decodable { let language: String?; let deletedAt: String? }
+        let existing: ProfileRow? = try? await supabase
+            .from("profiles")
+            .select("language, deleted_at")
+            .eq("id", value: uid.uuidString)
+            .single()
+            .execute()
+            .value
+
+        // Account is soft-deleted — block immediately, then sign out
+        if let deletedAtStr = existing?.deletedAt {
+            AppLog.warn("Profile", "Tài khoản đang chờ xoá — buộc đăng xuất", logger: .auth)
+            let iso = ISO8601DateFormatter()
+            iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            let date = iso.date(from: deletedAtStr) ?? Date()
+            self.isAuthenticated = false
+            self.pendingDeletionDate = date
+            try? await supabase.auth.signOut()
+            return
+        }
 
         _ = try? await supabase
             .from("profiles")
@@ -74,17 +101,7 @@ final class AppStore: ObservableObject {
             .execute()
         AppLog.ok("Profile", "Upsert profile", res: "uid=\(uid.uuidString)", logger: .data)
 
-        // Check if profile has a language set
-        struct LanguageRow: Decodable { let language: String? }
-        let row: LanguageRow? = try? await supabase
-            .from("profiles")
-            .select("language")
-            .eq("id", value: uid.uuidString)
-            .single()
-            .execute()
-            .value
-
-        if row?.language == nil {
+        if existing?.language == nil {
             AppLog.event("Profile", "Chưa có ngôn ngữ — yêu cầu chọn ngôn ngữ", logger: .data)
             self.needsLanguageSetup = true
         }

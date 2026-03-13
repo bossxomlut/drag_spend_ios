@@ -98,6 +98,19 @@
 "Tên hiển thị" = "Display name";
 "Chưa có tên" = "No name set";
 "Một số nội dung cần khởi động lại ứng dụng để áp dụng ngôn ngữ mới." = "Some content requires restarting the app to apply the new language.";
+
+/* ── Account deleted ────────────────────────────── */
+"Tài khoản đang chờ xoá" = "Account scheduled for deletion";
+"Tài khoản và toàn bộ dữ liệu của bạn sẽ bị xoá vĩnh viễn vào:" = "Your account and all data will be permanently deleted on:";
+"Muốn lấy lại tài khoản?" = "Changed your mind?";
+"Nếu bạn thay đổi ý định, hãy liên hệ qua email trước ngày xoá. Chúng tôi sẽ khôi phục tài khoản cho bạn." = "If you change your mind, contact us via email before the deletion date. We will recover your account.";
+"Liên hệ:" = "Contact:";
+"Nếu bạn đăng nhập lại, tài khoản sẽ KHÔNG tự động được khôi phục. Bạn phải liên hệ qua email." = "If you log in again, your account will NOT be automatically restored. You must contact us via email.";
+"Quay về trang đăng nhập" = "Back to login";
+
+/* ── Settings (updated) ─────────────────────────── */
+"Xoá tài khoản" = "Delete Account";
+"Xoá tài khoản của tôi" = "Delete my account";
 "Gửi thông báo thử ngay" = "Send Test Notification";
 "Debug" = "Debug";
 "Thông báo sẽ xuất hiện sau 3 giây ⏱️" = "Notification will appear in 3 seconds ⏱️";

@@ -38,6 +38,7 @@
 		DD001122EEFF33445566AA01 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD001122EEFF33445566AA00 /* OnboardingView.swift */; };
 		FF112233AABB44556677AA01 /* LanguageSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF112233AABB44556677AA00 /* LanguageSetupView.swift */; };
 		FF223344BBCC55667788BB01 /* FirstLaunchLanguageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF223344BBCC55667788BB00 /* FirstLaunchLanguageView.swift */; };
+		FF334455CCDD66778899CC01 /* AccountDeletedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF334455CCDD66778899CC00 /* AccountDeletedView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -74,6 +75,7 @@
 		DD001122EEFF33445566AA00 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		FF112233AABB44556677AA00 /* LanguageSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSetupView.swift; sourceTree = "<group>"; };
 		FF223344BBCC55667788BB00 /* FirstLaunchLanguageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirstLaunchLanguageView.swift; sourceTree = "<group>"; };
+		FF334455CCDD66778899CC00 /* AccountDeletedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountDeletedView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -166,6 +168,7 @@
 				08B4C60E9EF1DB1105865227 /* LoginView.swift */,
 				8BF331645807BA20C925358D /* RegisterView.swift */,
 				FF112233AABB44556677AA00 /* LanguageSetupView.swift */,
+				FF334455CCDD66778899CC00 /* AccountDeletedView.swift */,
 			);
 			path = Auth;
 			sourceTree = "<group>";
@@ -336,6 +339,7 @@
 				DD001122EEFF33445566AA01 /* OnboardingView.swift in Sources */,
 				FF112233AABB44556677AA01 /* LanguageSetupView.swift in Sources */,
 				FF223344BBCC55667788BB01 /* FirstLaunchLanguageView.swift in Sources */,
+				FF334455CCDD66778899CC01 /* AccountDeletedView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

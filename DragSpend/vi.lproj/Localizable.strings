@@ -84,6 +84,19 @@
 "Tên hiển thị" = "Tên hiển thị";
 "Chưa có tên" = "Chưa có tên";
 "Một số nội dung cần khởi động lại ứng dụng để áp dụng ngôn ngữ mới." = "Một số nội dung cần khởi động lại ứng dụng để áp dụng ngôn ngữ mới.";
+
+/* ── Account deleted ────────────────────────────── */
+"Tài khoản đang chờ xoá" = "Tài khoản đang chờ xoá";
+"Tài khoản và toàn bộ dữ liệu của bạn sẽ bị xoá vĩnh viễn vào:" = "Tài khoản và toàn bộ dữ liệu của bạn sẽ bị xoá vĩnh viễn vào:";
+"Muốn lấy lại tài khoản?" = "Muốn lấy lại tài khoản?";
+"Nếu bạn thay đổi ý định, hãy liên hệ qua email trước ngày xoá. Chúng tôi sẽ khôi phục tài khoản cho bạn." = "Nếu bạn thay đổi ý định, hãy liên hệ qua email trước ngày xoá. Chúng tôi sẽ khôi phục tài khoản cho bạn.";
+"Liên hệ:" = "Liên hệ:";
+"Nếu bạn đăng nhập lại, tài khoản sẽ KHÔNG tự động được khôi phục. Bạn phải liên hệ qua email." = "Nếu bạn đăng nhập lại, tài khoản sẽ KHÔNG tự động được khôi phục. Bạn phải liên hệ qua email.";
+"Quay về trang đăng nhập" = "Quay về trang đăng nhập";
+
+/* ── Settings (updated) ─────────────────────────── */
+"Xoá tài khoản" = "Xoá tài khoản";
+"Xoá tài khoản của tôi" = "Xoá tài khoản của tôi";
 "Gửi thông báo thử ngay" = "Gửi thông báo thử ngay";
 "Debug" = "Debug";
 "Thông báo sẽ xuất hiện sau 3 giây ⏱️" = "Thông báo sẽ xuất hiện sau 3 giây ⏱️";

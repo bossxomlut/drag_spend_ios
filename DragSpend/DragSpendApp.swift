@@ -46,27 +46,55 @@ struct ContentView: View {
         appLanguage == "en" ? Locale(identifier: "en") : Locale(identifier: "vi_VN")
     }
 
-    var body: some View {
-        Group {
-            if !hasSelectedLanguage {
-                FirstLaunchLanguageView()
-                    .environment(\.locale, appLocale)
-            } else if !hasCompletedOnboarding {
-                OnboardingView()
-                    .environment(\.locale, appLocale)
-            } else if store.isCheckingAuth {
-                SplashView()
-            } else if store.isAuthenticated && store.needsLanguageSetup {
-                LanguageSetupView()
-            } else if store.isAuthenticated {
-                DashboardView()
-            } else {
-                LoginView()
-            }
+    @ViewBuilder
+    private var destination: some View {
+        switch route {
+        case .firstLaunchLanguage:
+            FirstLaunchLanguageView().environment(\.locale, appLocale)
+        case .onboarding:
+            OnboardingView().environment(\.locale, appLocale)
+        case .splash:
+            SplashView()
+        case .accountDeleted(let deletedAt):
+            AccountDeletedView(deletedAt: deletedAt)
+        case .languageSetup:
+            LanguageSetupView()
+        case .dashboard:
+            DashboardView()
+        case .login:
+            LoginView()
         }
-        .animation(.easeInOut(duration: 0.4), value: hasCompletedOnboarding)
-        .animation(.easeInOut(duration: 0.3), value: store.isCheckingAuth)
-        .animation(.easeInOut(duration: 0.3), value: store.isAuthenticated)
+    }
+
+    private enum Route: Equatable {
+        case firstLaunchLanguage
+        case onboarding
+        case splash
+        case accountDeleted(Date)
+        case languageSetup
+        case dashboard
+        case login
+    }
+
+    private var route: Route {
+        if !hasSelectedLanguage            { return .firstLaunchLanguage }
+        if !hasCompletedOnboarding         { return .onboarding }
+        if store.isCheckingAuth            { return .splash }
+        if store.isCheckingAccountStatus   { return .login }
+        if let d = store.pendingDeletionDate,
+           !store.isAuthenticated          { return .accountDeleted(d) }
+        if store.isAuthenticated {
+            if store.needsLanguageSetup    { return .languageSetup }
+            return .dashboard
+        }
+        return .login
+    }
+
+    var body: some View {
+        destination
+            .animation(.easeInOut(duration: 0.4), value: hasCompletedOnboarding)
+            .animation(.easeInOut(duration: 0.3), value: store.isCheckingAuth)
+            .animation(.easeInOut(duration: 0.3), value: store.isAuthenticated)
     }
 }
 
