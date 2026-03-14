@@ -12,6 +12,9 @@ final class AppStore: ObservableObject {
     @Published var userId: UUID? = nil
     @Published var isCheckingAuth: Bool = true
     @Published var isCheckingAccountStatus: Bool = false
+    /// True after the very first initialSession event is fully resolved (profile check done or no session).
+    /// Used to distinguish cold-start auth check from post-login auth check in the router.
+    @Published var hasCompletedInitialCheck: Bool = false
     @Published var needsLanguageSetup: Bool = false
     @Published var pendingDeletionDate: Date? = nil
 
@@ -42,6 +45,10 @@ final class AppStore: ObservableObject {
                 self.userId = session.flatMap { UUID(uuidString: $0.user.id.uuidString) }
                 // First event is always initialSession — auth state is now known
                 if isCheckingAuth { isCheckingAuth = false }
+                // No session on first launch — initial check is done, go straight to login
+                if event == .initialSession, session == nil {
+                    self.hasCompletedInitialCheck = true
+                }
                 if event == .signedIn || event == .initialSession, session != nil {
                     self.isCheckingAccountStatus = true
                     await ensureProfile()
@@ -65,7 +72,10 @@ final class AppStore: ObservableObject {
     // MARK: - Profile
     func ensureProfile() async {
         AppLog.start("Profile", "Kiểm tra & khởi tạo profile", logger: .data)
-        defer { self.isCheckingAccountStatus = false }
+        defer {
+            self.isCheckingAccountStatus = false
+            self.hasCompletedInitialCheck = true   // idempotent: marks initial check done
+        }
         guard let user = try? await supabase.auth.user() else {
             AppLog.warn("Profile", "Không tìm thấy user trong session", logger: .auth)
             return

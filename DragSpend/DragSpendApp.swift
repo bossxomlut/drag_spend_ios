@@ -50,23 +50,32 @@ struct ContentView: View {
     private var destination: some View {
         switch route {
         case .firstLaunchLanguage:
-            FirstLaunchLanguageView().environment(\.locale, appLocale)
+            FirstLaunchLanguageView()
+                .environment(\.locale, appLocale)
+                .transition(.opacity)
         case .onboarding:
-            OnboardingView().environment(\.locale, appLocale)
+            OnboardingView()
+                .environment(\.locale, appLocale)
+                .transition(.opacity)
         case .splash:
             SplashView()
+                .transition(.opacity)
         case .accountDeleted(let deletedAt):
             AccountDeletedView(deletedAt: deletedAt)
+                .transition(.opacity)
         case .languageSetup:
             LanguageSetupView()
+                .transition(.opacity)
         case .dashboard:
             DashboardView()
+                .transition(.opacity)
         case .login:
             LoginView()
+                .transition(.opacity)
         }
     }
 
-    private enum Route: Equatable {
+    private enum Route: Equatable, Hashable {
         case firstLaunchLanguage
         case onboarding
         case splash
@@ -77,43 +86,69 @@ struct ContentView: View {
     }
 
     private var route: Route {
-        if !hasSelectedLanguage            { return .firstLaunchLanguage }
-        if !hasCompletedOnboarding         { return .onboarding }
-        if store.isCheckingAuth            { return .splash }
-        if store.isCheckingAccountStatus   { return .login }
+        if !hasSelectedLanguage                                      { return .firstLaunchLanguage }
+        if !hasCompletedOnboarding                                   { return .onboarding }
+        // 1. Resolving the very first session (cold-start) — stay on splash
+        if store.isCheckingAuth                                      { return .splash }
+        if !store.hasCompletedInitialCheck                           { return .splash }
+        // 2. After login/register, profile check in progress — stay on login screen,
+        //    never flash dashboard (handles both normal accounts and soft-deleted accounts)
+        if store.isAuthenticated && store.isCheckingAccountStatus    { return .login }
+        // 3. Soft-deleted account — show blocked screen
         if let d = store.pendingDeletionDate,
-           !store.isAuthenticated          { return .accountDeleted(d) }
+           !store.isAuthenticated                                     { return .accountDeleted(d) }
+        // 4. Fully authenticated
         if store.isAuthenticated {
-            if store.needsLanguageSetup    { return .languageSetup }
+            if store.needsLanguageSetup                              { return .languageSetup }
             return .dashboard
         }
         return .login
     }
 
     var body: some View {
-        destination
-            .animation(.easeInOut(duration: 0.4), value: hasCompletedOnboarding)
-            .animation(.easeInOut(duration: 0.3), value: store.isCheckingAuth)
-            .animation(.easeInOut(duration: 0.3), value: store.isAuthenticated)
+        ZStack {
+            destination
+        }
+        .animation(.easeInOut(duration: 0.4), value: route)
     }
 }
 
 private struct SplashView: View {
+    @State private var pulsing = false
+
     var body: some View {
         ZStack {
-            Color.appSlate50.ignoresSafeArea()
-            VStack(spacing: 12) {
+            LinearGradient(
+                colors: [Color(hex: "#0f172a"), Color(hex: "#1e293b")],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            .ignoresSafeArea()
+
+            VStack(spacing: 16) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 16)
+                    RoundedRectangle(cornerRadius: 18)
                         .fill(Color.appIndigo)
-                        .frame(width: 64, height: 64)
+                        .frame(width: 72, height: 72)
+                        .scaleEffect(pulsing ? 1.06 : 1.0)
+                        .opacity(pulsing ? 0.85 : 1.0)
                     Image(systemName: "chart.line.downtrend.xyaxis")
-                        .font(.system(size: 28, weight: .semibold))
+                        .font(.system(size: 32, weight: .semibold))
                         .foregroundColor(.white)
                 }
                 Text("Drag Spend")
-                    .font(.system(size: 22, weight: .bold))
-                    .foregroundColor(Color.appSlate800)
+                    .font(.system(size: 24, weight: .bold))
+                    .foregroundColor(.white)
+                ProgressView()
+                    .progressViewStyle(.circular)
+                    .tint(Color.appSlate400)
+                    .scaleEffect(0.85)
+                    .padding(.top, 8)
+            }
+        }
+        .onAppear {
+            withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) {
+                pulsing = true
             }
         }
     }
