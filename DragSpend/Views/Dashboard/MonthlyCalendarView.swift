@@ -79,9 +79,8 @@ struct MonthlyCalendarView: View {
                 // Monthly summary
                 let stats = monthStats
                 VStack(spacing: 10) {
-                    let parts = store.viewMonth.split(separator: "-")
-                    let monthLabel = parts.count == 2 ? "Tháng \(parts[1])/\(parts[0])" : store.viewMonth
-                    Text("TỔNG \(monthLabel.uppercased())")
+                    let monthLabel = DateUtils.displayMonth(viewMonth).uppercased()
+                    (Text("TỔNG") + Text(verbatim: " \(monthLabel)"))
                         .font(.system(size: 10, weight: .semibold))
                         .foregroundColor(Color.appSlate400)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -228,7 +227,7 @@ private struct DayCell: View {
 // MARK: - Month stat card
 
 private struct MonthStatCard: View {
-    let label: String
+    let label: LocalizedStringKey
     let value: String
     let icon: String
     let color: Color

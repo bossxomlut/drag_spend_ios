@@ -110,7 +110,7 @@ struct SpendingCardRow: View {
             }
             Button("Hủy", role: .cancel) {}
         } message: {
-            Text("Thẻ \"\(card.title)\" sẽ bị xóa vĩnh viễn.")
+            Text(String(format: NSLocalizedString("Thẻ \"%@\" sẽ bị xóa vĩnh viễn.", comment: ""), card.title))
         }
     }
 

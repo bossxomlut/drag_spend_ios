@@ -34,8 +34,13 @@ struct DashboardHeader: View {
                     HStack(spacing: 4) {
                         Image(systemName: "calendar")
                             .font(.caption)
-                        Text(isToday ? "Hôm nay" : DateUtils.displayShortDate(store.selectedDate))
-                            .font(.system(size: 12, weight: .medium))
+                        if isToday {
+                            Text("Hôm nay")
+                                .font(.system(size: 12, weight: .medium))
+                        } else {
+                            Text(DateUtils.displayShortDate(store.selectedDate))
+                                .font(.system(size: 12, weight: .medium))
+                        }
                     }
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)

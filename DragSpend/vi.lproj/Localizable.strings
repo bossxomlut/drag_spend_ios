@@ -101,3 +101,19 @@
 "Debug" = "Debug";
 "Thông báo sẽ xuất hiện sau 3 giây ⏱️" = "Thông báo sẽ xuất hiện sau 3 giây ⏱️";
 "Đừng quên ghi lại chi tiêu hôm nay nhé! 📝" = "Đừng quên ghi lại chi tiêu hôm nay nhé! 📝";
+
+/* ── Missing (added) ────────────────────────────────────── */
+"Xóa" = "Xóa";
+"Xóa giao dịch" = "Xóa giao dịch";
+"VD: Ăn sáng, Cà phê, Lương..." = "VD: Ăn sáng, Cà phê, Lương...";
+"VD: Ăn sáng, Cà phê..." = "VD: Ăn sáng, Cà phê...";
+"VD: 35k, 1.5tr" = "VD: 35k, 1.5tr";
+"Tổng chi tiêu" = "Tổng chi tiêu";
+"Tổng thu nhập" = "Tổng thu nhập";
+"TỔNG" = "TỔNG";
+"Thẻ \"%@\" sẽ bị xóa vĩnh viễn." = "Thẻ \"%@\" sẽ bị xóa vĩnh viễn.";
+"%d ngày có chi tiêu" = "%d ngày có chi tiêu";
+"Ngày %@" = "Ngày %@";
+"· %d giao dịch" = "· %d giao dịch";
+"Báo cáo · %@" = "Báo cáo · %@";
+"Tài khoản của bạn sẽ bị đánh dấu chờ xoá. Toàn bộ dữ liệu sẽ bị xoá vĩnh viễn sau 30 ngày.\n\nNếu bạn thay đổi ý định, hãy liên hệ bossxomlut@gmail.com trong vòng 30 ngày để khôi phục." = "Tài khoản của bạn sẽ bị đánh dấu chờ xoá. Toàn bộ dữ liệu sẽ bị xoá vĩnh viễn sau 30 ngày.\n\nNếu bạn thay đổi ý định, hãy liên hệ bossxomlut@gmail.com trong vòng 30 ngày để khôi phục.";

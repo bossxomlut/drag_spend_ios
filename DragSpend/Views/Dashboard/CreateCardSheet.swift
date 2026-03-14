@@ -263,7 +263,7 @@ struct CategoryPicker: View {
 }
 
 struct FormSection<Content: View>: View {
-    let label: String
+    let label: LocalizedStringKey
     @ViewBuilder let content: () -> Content
 
     var body: some View {

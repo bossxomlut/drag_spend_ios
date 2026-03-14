@@ -117,3 +117,19 @@
 
 /* ── Notification ───────────────────────────────── */
 "Đừng quên ghi lại chi tiêu hôm nay nhé! 📝" = "Don't forget to record your expenses today! 📝";
+
+/* ── Missing (added) ────────────────────────────────────── */
+"Xóa" = "Delete";
+"Xóa giao dịch" = "Delete Transaction";
+"VD: Ăn sáng, Cà phê, Lương..." = "E.g. Breakfast, Coffee, Salary...";
+"VD: Ăn sáng, Cà phê..." = "E.g. Breakfast, Coffee...";
+"VD: 35k, 1.5tr" = "E.g. 35000, 1.5M";
+"Tổng chi tiêu" = "Total Expenses";
+"Tổng thu nhập" = "Total Income";
+"TỔNG" = "TOTAL";
+"Thẻ \"%@\" sẽ bị xóa vĩnh viễn." = "Card \"%@\" will be permanently deleted.";
+"%d ngày có chi tiêu" = "%d days with expenses";
+"Ngày %@" = "Day %@";
+"· %d giao dịch" = "· %d transactions";
+"Báo cáo · %@" = "Report · %@";
+"Tài khoản của bạn sẽ bị đánh dấu chờ xoá. Toàn bộ dữ liệu sẽ bị xoá vĩnh viễn sau 30 ngày.\n\nNếu bạn thay đổi ý định, hãy liên hệ bossxomlut@gmail.com trong vòng 30 ngày để khôi phục." = "Your account will be scheduled for deletion. All data will be permanently deleted after 30 days.\n\nIf you change your mind, contact bossxomlut@gmail.com within 30 days to recover.";

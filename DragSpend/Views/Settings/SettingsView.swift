@@ -177,7 +177,7 @@ struct SettingsView: View {
                             selection: $reminderTime,
                             displayedComponents: .hourAndMinute
                         )
-                        .environment(\.locale, Locale(identifier: "vi_VN"))
+                        .environment(\.locale, DateUtils.appLocale)
                         .onChange(of: reminderTime) { time in
                             let comps = Calendar.current.dateComponents([.hour, .minute], from: time)
                             reminderHour = comps.hour ?? 21
@@ -317,7 +317,7 @@ struct SettingsView: View {
                 Button("Xoá tài khoản của tôi", role: .destructive) {
                     Task { await deleteAccount() }
                 }
-                Button("Huỷ", role: .cancel) {}
+                Button("Hủy", role: .cancel) {}
             } message: {
                 Text("Tài khoản của bạn sẽ bị đánh dấu chờ xoá. Toàn bộ dữ liệu sẽ bị xoá vĩnh viễn sau 30 ngày.\n\nNếu bạn thay đổi ý định, hãy liên hệ bossxomlut@gmail.com trong vòng 30 ngày để khôi phục.")
             }

@@ -1,6 +1,12 @@
 import Foundation
 
 enum DateUtils {
+    /// Returns the locale matching the user’s in-app language setting.
+    static var appLocale: Locale {
+        let lang = UserDefaults.standard.string(forKey: "appLanguage") ?? "vi"
+        return lang == "en" ? Locale(identifier: "en_US") : Locale(identifier: "vi_VN")
+    }
+
     private static let yyyyMMdd: DateFormatter = {
         let f = DateFormatter()
         f.dateFormat = "yyyy-MM-dd"
@@ -82,7 +88,7 @@ enum DateUtils {
     static func displayDayName(_ dateString: String) -> String {
         guard let date = dateFrom(string: dateString) else { return "" }
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "vi_VN")
+        formatter.locale = appLocale
         formatter.dateFormat = "EEEE"
         return formatter.string(from: date).capitalized
     }
@@ -90,7 +96,7 @@ enum DateUtils {
     static func displayFullDate(_ dateString: String) -> String {
         guard let date = dateFrom(string: dateString) else { return "" }
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "vi_VN")
+        formatter.locale = appLocale
         formatter.dateFormat = "d MMMM yyyy"
         return formatter.string(from: date)
     }
@@ -98,7 +104,7 @@ enum DateUtils {
     static func displayShortDate(_ dateString: String) -> String {
         guard let date = dateFrom(string: dateString) else { return "" }
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "vi_VN")
+        formatter.locale = appLocale
         formatter.dateFormat = "d/MM (EEE)"
         return formatter.string(from: date)
     }
@@ -106,7 +112,7 @@ enum DateUtils {
     static func displayMonth(_ yearMonth: String) -> String {
         guard let firstDay = dateFrom(string: "\(yearMonth)-01") else { return "" }
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "vi_VN")
+        formatter.locale = appLocale
         formatter.dateFormat = "MMMM yyyy"
         return formatter.string(from: firstDay).capitalized
     }

@@ -9,7 +9,7 @@ struct DashboardView: View {
     enum DashboardTab: CaseIterable {
         case day, report
 
-        var title: String {
+        var title: LocalizedStringKey {
             switch self {
             case .day: return "Hôm nay"
             case .report: return "Báo cáo"

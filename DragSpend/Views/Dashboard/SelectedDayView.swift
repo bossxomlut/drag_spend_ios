@@ -174,7 +174,7 @@ struct SelectedDayView: View {
                         Text(net == 0 ? "±0" : "\(net > 0 ? "+" : "")\(formatCompact(net))")
                             .font(.system(size: 13, weight: .bold))
                             .foregroundColor(netColor)
-                        Text("· \(transactions.count) giao dịch")
+                        Text(String(format: NSLocalizedString("· %d giao dịch", comment: ""), transactions.count))
                             .font(.caption)
                             .foregroundColor(Color.appSlate400)
                     }
@@ -262,7 +262,7 @@ private struct CalendarPickerSheet: View {
                 displayedComponents: .date
             )
             .datePickerStyle(.graphical)
-            .environment(\.locale, Locale(identifier: "vi_VN"))
+            .environment(\.locale, DateUtils.appLocale)
             .padding(.horizontal, 8)
             .padding(.bottom, 8)
         }

@@ -88,10 +88,10 @@ struct ReportView: View {
                     // Quick stats
                     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
                         StatCard(label: "Chi tiêu TB/ngày", value: formatCompact(s.avgDaily),
-                                 sub: "\(s.activeDays) ngày có chi tiêu",
+                                 sub: String(format: NSLocalizedString("%d ngày có chi tiêu", comment: ""), s.activeDays),
                                  icon: "sum", color: Color.appIndigo)
                         StatCard(label: "Ngày nhiều nhất", value: s.maxDay.map { formatCompact($0.expense) } ?? "—",
-                                 sub: s.maxDay.map { "Ngày \($0.day)" } ?? "",
+                                 sub: s.maxDay.map { String(format: NSLocalizedString("Ngày %@", comment: ""), $0.day) } ?? "",
                                  icon: "flame.fill", color: .orange)
                         StatCard(label: "Tổng chi tiêu", value: "-\(formatCompact(s.totalExpense))",
                                  sub: nil, icon: "arrow.down.circle.fill", color: .red)
@@ -190,7 +190,7 @@ struct ReportView: View {
 
             Spacer()
 
-            Text("Báo cáo · \(DateUtils.displayMonth(viewMonth))")
+            Text(String(format: NSLocalizedString("Báo cáo · %@", comment: ""), DateUtils.displayMonth(viewMonth)))
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundColor(Color.appSlate700)
 
@@ -213,7 +213,7 @@ struct ReportView: View {
 // MARK: - Subviews
 
 private struct StatCard: View {
-    let label: String
+    let label: LocalizedStringKey
     let value: String
     let sub: String?
     let icon: String
