@@ -207,6 +207,7 @@
 				7C5887FE2E474431D1290CE4 /* Config.swift */,
 				F4A7EF24580B3F57DAB0B617 /* DragSpendApp.swift */,
 				BA7C5B50A944D519FC3EB4F5 /* Info.plist */,
+				EE998877665544332211AA00 /* InfoPlist.strings */,
 				CC001122DDEEFF3344556600 /* Localizable.strings */,
 				2A99ABE56E0EE7CBB962444C /* Models */,
 				FBD7E024AA336AA5D9F959EE /* Preview Content */,

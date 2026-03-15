@@ -10,6 +10,7 @@ struct RegisterView: View {
     @State private var confirmPassword = ""
     @State private var isLoading = false
     @State private var errorMessage: String?
+    @State private var showSuccessAlert = false
 
     private var t: RegisterStrings { .forLang(appLanguage) }
 
@@ -102,6 +103,11 @@ struct RegisterView: View {
             }
             .background(Color.appSlate50.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
+            .alert(t.successTitle, isPresented: $showSuccessAlert) {
+                Button(t.successOk) { dismiss() }
+            } message: {
+                Text(t.successMessage)
+            }
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button(t.close) { dismiss() }
@@ -132,7 +138,7 @@ struct RegisterView: View {
                     password: password,
                     data: ["name": .string(name)]
                 )
-                await MainActor.run { dismiss() }
+                await MainActor.run { showSuccessAlert = true }
             } catch {
                 await MainActor.run {
                     errorMessage = error.localizedDescription
@@ -159,6 +165,9 @@ private struct RegisterStrings {
     let close: String
     let errorMismatch: String
     let errorIncomplete: String
+    let successTitle: String
+    let successMessage: String
+    let successOk: String
 
     static func forLang(_ lang: String) -> RegisterStrings {
         lang == "en"
@@ -175,7 +184,10 @@ private struct RegisterStrings {
             loading: "Creating account...",
             close: "Close",
             errorMismatch: "Passwords do not match",
-            errorIncomplete: "Please fill in all fields"
+            errorIncomplete: "Please fill in all fields",
+            successTitle: "Check your email",
+            successMessage: "We sent a confirmation link to your email. Please open it to activate your account before signing in.",
+            successOk: "OK"
           )
         : RegisterStrings(
             title: "Tạo tài khoản",
@@ -190,7 +202,10 @@ private struct RegisterStrings {
             loading: "Đang tạo tài khoản...",
             close: "Đóng",
             errorMismatch: "Mật khẩu không khớp",
-            errorIncomplete: "Vui lòng điền đầy đủ thông tin"
+            errorIncomplete: "Vui lòng điền đầy đủ thông tin",
+            successTitle: "Kiểm tra hộp thư",
+            successMessage: "Chúng tôi đã gửi link xác minh đến email của bạn. Vui lòng mở email và nhấn vào link để kích hoạt tài khoản trước khi đăng nhập.",
+            successOk: "OK"
           )
     }
 }

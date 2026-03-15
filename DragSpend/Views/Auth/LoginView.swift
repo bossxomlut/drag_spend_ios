@@ -202,7 +202,12 @@ struct LoginView: View {
             } catch {
                 AppLog.fail("Auth", "Đăng nhập", error: error, logger: .auth)
                 await MainActor.run {
-                    errorMessage = error.localizedDescription
+                    let desc = error.localizedDescription.lowercased()
+                    if desc.contains("not confirmed") || desc.contains("email_not_confirmed") {
+                        errorMessage = t.errorEmailNotConfirmed
+                    } else {
+                        errorMessage = error.localizedDescription
+                    }
                 }
             }
             await MainActor.run { isLoading = false }
@@ -268,6 +273,7 @@ private struct LoginStrings {
     let register: String
 
     let faceIdButton: String
+    let errorEmailNotConfirmed: String
 
     static func forLang(_ lang: String) -> LoginStrings {
         lang == "en"
@@ -279,7 +285,8 @@ private struct LoginStrings {
             loading: "Signing in...",
             noAccount: "Don't have an account?",
             register: "Sign up",
-            faceIdButton: "Sign in with Face ID"
+            faceIdButton: "Sign in with Face ID",
+            errorEmailNotConfirmed: "Your email address has not been verified yet. Please check your inbox and click the confirmation link to activate your account."
           )
         : LoginStrings(
             subtitle: "Quản lý thu chi thông minh",
@@ -289,7 +296,8 @@ private struct LoginStrings {
             loading: "Đang đăng nhập...",
             noAccount: "Chưa có tài khoản?",
             register: "Đăng ký",
-            faceIdButton: "Đăng nhập bằng Face ID"
+            faceIdButton: "Đăng nhập bằng Face ID",
+            errorEmailNotConfirmed: "Email của bạn chưa được xác minh. Vui lòng kiểm tra hộp thư và nhấn vào link xác nhận để kích hoạt tài khoản."
           )
     }
 }
