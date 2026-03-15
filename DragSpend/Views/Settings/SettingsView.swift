@@ -14,6 +14,8 @@ struct SettingsView: View {
     @AppStorage("reminderEnabled") private var reminderEnabled: Bool = false
     @AppStorage("reminderHour") private var reminderHour: Int = 21
     @AppStorage("reminderMinute") private var reminderMinute: Int = 0
+    // Face ID
+    @AppStorage("faceIdEnabled") private var faceIdEnabled: Bool = false
 
     @State private var userName: String = ""
     @State private var userEmail: String = ""
@@ -203,7 +205,29 @@ struct SettingsView: View {
                     }
                 } header: { Text("Nhắc nhở") }
 
-                // ── 5. Logout ───────────────────────────────────
+                // ── 5. Security ─────────────────────────────────────────────
+                if BiometricAuthService.shared.isAvailable {
+                    Section {
+                        Toggle(isOn: $faceIdEnabled) {
+                            HStack(spacing: 10) {
+                                Image(systemName: BiometricAuthService.shared.biometryType == .faceID ? "faceid" : "touchid")
+                                    .font(.system(size: 15))
+                                    .foregroundColor(Color.appIndigo)
+                                    .frame(width: 28)
+                                Text(BiometricAuthService.shared.biometryType == .faceID
+                                     ? "Đăng nhập bằng Face ID"
+                                     : "Đăng nhập bằng Touch ID")
+                                    .foregroundColor(Color.appSlate800)
+                            }
+                        }
+                        .tint(Color.appIndigo)
+                        .onChange(of: faceIdEnabled) { enabled in
+                            if !enabled { KeychainHelper.deleteCredentials() }
+                        }
+                    } header: { Text("Bảo mật") }
+                }
+
+                // ── 6. Logout ─────────────────────────────────────────────
                 Section {
                     Button {
                         showLogoutAlert = true
@@ -305,6 +329,8 @@ struct SettingsView: View {
             .alert("Đăng xuất", isPresented: $showLogoutAlert) {
                 Button("Đăng xuất", role: .destructive) {
                     Task {
+                        KeychainHelper.deleteCredentials()
+                        faceIdEnabled = false
                         try? await supabase.auth.signOut()
                         dismiss()
                     }

@@ -17,6 +17,8 @@ final class AppStore: ObservableObject {
     @Published var hasCompletedInitialCheck: Bool = false
     @Published var needsLanguageSetup: Bool = false
     @Published var pendingDeletionDate: Date? = nil
+    /// True when app is launched with an existing session — requires local re-authentication (Face ID or password).
+    @Published var requiresLocalAuth: Bool = false
 
     // MARK: - Selected date / view month
     @Published var selectedDate: String = DateUtils.todayString()
@@ -49,6 +51,10 @@ final class AppStore: ObservableObject {
                 if event == .initialSession, session == nil {
                     self.hasCompletedInitialCheck = true
                 }
+                // Existing session on cold start — require local re-auth (Face ID or password)
+                if event == .initialSession, session != nil {
+                    self.requiresLocalAuth = true
+                }
                 if event == .signedIn || event == .initialSession, session != nil {
                     self.isCheckingAccountStatus = true
                     await ensureProfile()
@@ -64,9 +70,15 @@ final class AppStore: ObservableObject {
                     self.transactionsByDate = [:]
                     self.needsLanguageSetup = false
                     self.isCheckingAccountStatus = false
+                    self.requiresLocalAuth = false
                 }
             }
         }
+    }
+
+    // MARK: - Local auth gate
+    func clearLocalAuth() {
+        requiresLocalAuth = false
     }
 
     // MARK: - Profile

@@ -94,6 +94,8 @@ struct ContentView: View {
         // 2. After login/register, profile check in progress — stay on login screen,
         //    never flash dashboard (handles both normal accounts and soft-deleted accounts)
         if store.isAuthenticated && store.isCheckingAccountStatus    { return .login }
+        // 2b. Existing session but local re-auth required (Face ID / password gate on every open)
+        if store.isAuthenticated && store.requiresLocalAuth          { return .login }
         // 3. Soft-deleted account — show blocked screen
         if let d = store.pendingDeletionDate,
            !store.isAuthenticated                                     { return .accountDeleted(d) }

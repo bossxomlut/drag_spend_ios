@@ -6,9 +6,13 @@ struct LoginView: View {
     @AppStorage("appLanguage") private var appLanguage: String = "vi"
     @State private var email = ""
     @State private var password = ""
+    @AppStorage("faceIdEnabled") private var faceIdEnabled: Bool = false
     @State private var isLoading = false
     @State private var errorMessage: String?
     @State private var showRegister = false
+    @State private var isFaceIdLoading = false
+
+    private var biometric: BiometricAuthService { .shared }
 
     private var t: LoginStrings { .forLang(appLanguage) }
 
@@ -115,6 +119,34 @@ struct LoginView: View {
                         .disabled(isLoading || email.isEmpty || password.isEmpty)
                         .opacity((isLoading || email.isEmpty || password.isEmpty) ? 0.6 : 1)
 
+                        // Face ID button
+                        if faceIdEnabled && biometric.isAvailable && KeychainHelper.loadCredentials() != nil {
+                            Button(action: handleFaceIdLogin) {
+                                HStack(spacing: 8) {
+                                    if isFaceIdLoading {
+                                        ProgressView()
+                                            .progressViewStyle(CircularProgressViewStyle(tint: Color.appIndigo))
+                                            .scaleEffect(0.9)
+                                    } else {
+                                        Image(systemName: biometric.biometryType == .faceID ? "faceid" : "touchid")
+                                            .font(.system(size: 18, weight: .semibold))
+                                    }
+                                    Text(t.faceIdButton)
+                                        .font(.system(size: 16, weight: .semibold))
+                                }
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 13)
+                                .background(Color.appSlate100)
+                                .foregroundColor(Color.appIndigo)
+                                .clipShape(RoundedRectangle(cornerRadius: 10))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 10)
+                                        .stroke(Color.appIndigo.opacity(0.3), lineWidth: 1)
+                                )
+                            }
+                            .disabled(isFaceIdLoading || isLoading)
+                        }
+
                         // Register link
                         HStack(spacing: 4) {
                             Text(t.noAccount)
@@ -139,6 +171,14 @@ struct LoginView: View {
         .sheet(isPresented: $showRegister) {
             RegisterView()
         }
+        .onAppear {
+            if let creds = KeychainHelper.loadCredentials() {
+                email = creds.email
+            }
+            if faceIdEnabled && biometric.isAvailable && KeychainHelper.loadCredentials() != nil {
+                Task { await triggerFaceIdOnAppear() }
+            }
+        }
     }
 
     private func handleLogin() {
@@ -153,6 +193,12 @@ struct LoginView: View {
             do {
                 try await supabase.auth.signIn(email: email, password: password)
                 AppLog.ok("Auth", "Đăng nhập", res: "email=\(email)", logger: .auth)
+                // Silently save credentials and enable Face ID for future launches
+                if biometric.isAvailable {
+                    KeychainHelper.saveCredentials(email: email, password: password)
+                    await MainActor.run { faceIdEnabled = true }
+                }
+                await MainActor.run { store.clearLocalAuth() }
             } catch {
                 AppLog.fail("Auth", "Đăng nhập", error: error, logger: .auth)
                 await MainActor.run {
@@ -161,6 +207,52 @@ struct LoginView: View {
             }
             await MainActor.run { isLoading = false }
         }
+    }
+
+    private func handleFaceIdLogin() {
+        isFaceIdLoading = true
+        errorMessage = nil
+        Task {
+            let success = await biometric.authenticate(reason: appLanguage == "en"
+                ? "Sign in to Drag Spend"
+                : "Đăng nhập vào Drag Spend")
+            guard success else {
+                await MainActor.run { isFaceIdLoading = false }
+                return
+            }
+            if store.isAuthenticated {
+                // Session still valid — just clear the local auth gate, no API call needed
+                await MainActor.run {
+                    store.clearLocalAuth()
+                    isFaceIdLoading = false
+                }
+                return
+            }
+            // Session expired — sign in again with stored credentials
+            guard let creds = KeychainHelper.loadCredentials() else {
+                await MainActor.run {
+                    isFaceIdLoading = false
+                    faceIdEnabled = false
+                }
+                return
+            }
+            AppLog.start("Auth", "Đăng nhập Face ID", req: "email=\(creds.email)", logger: .auth)
+            do {
+                try await supabase.auth.signIn(email: creds.email, password: creds.password)
+                AppLog.ok("Auth", "Đăng nhập Face ID", res: "email=\(creds.email)", logger: .auth)
+                await MainActor.run { store.clearLocalAuth() }
+            } catch {
+                AppLog.fail("Auth", "Đăng nhập Face ID", error: error, logger: .auth)
+                await MainActor.run { errorMessage = error.localizedDescription }
+            }
+            await MainActor.run { isFaceIdLoading = false }
+        }
+    }
+
+    private func triggerFaceIdOnAppear() async {
+        // Small delay so the view finishes rendering before the system prompt appears
+        try? await Task.sleep(nanoseconds: 400_000_000)
+        await MainActor.run { handleFaceIdLogin() }
     }
 }
 
@@ -175,6 +267,8 @@ private struct LoginStrings {
     let noAccount: String
     let register: String
 
+    let faceIdButton: String
+
     static func forLang(_ lang: String) -> LoginStrings {
         lang == "en"
         ? LoginStrings(
@@ -184,7 +278,8 @@ private struct LoginStrings {
             submit: "Sign in",
             loading: "Signing in...",
             noAccount: "Don't have an account?",
-            register: "Sign up"
+            register: "Sign up",
+            faceIdButton: "Sign in with Face ID"
           )
         : LoginStrings(
             subtitle: "Quản lý thu chi thông minh",
@@ -193,7 +288,8 @@ private struct LoginStrings {
             submit: "Đăng nhập",
             loading: "Đang đăng nhập...",
             noAccount: "Chưa có tài khoản?",
-            register: "Đăng ký"
+            register: "Đăng ký",
+            faceIdButton: "Đăng nhập bằng Face ID"
           )
     }
 }

@@ -35,10 +35,13 @@
 		DD001122CCBB33445566EE01 /* Debouncer.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD001122CCBB33445566EE00 /* Debouncer.swift */; };
 		AABB1100CCDD2233EEFF4402 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABB1100CCDD2233EEFF4401 /* SettingsView.swift */; };
 		CC001122DDEEFF3344556601 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = CC001122DDEEFF3344556600 /* Localizable.strings */; };
+		EE998877665544332211AA01 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = EE998877665544332211AA00 /* InfoPlist.strings */; };
 		DD001122EEFF33445566AA01 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD001122EEFF33445566AA00 /* OnboardingView.swift */; };
 		FF112233AABB44556677AA01 /* LanguageSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF112233AABB44556677AA00 /* LanguageSetupView.swift */; };
 		FF223344BBCC55667788BB01 /* FirstLaunchLanguageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF223344BBCC55667788BB00 /* FirstLaunchLanguageView.swift */; };
 		FF334455CCDD66778899CC01 /* AccountDeletedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF334455CCDD66778899CC00 /* AccountDeletedView.swift */; };
+		AA001122BBCC33445566DD01 /* BiometricAuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA001122BBCC33445566DD00 /* BiometricAuthService.swift */; };
+		BB001122CCDD33445566EE01 /* KeychainHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB001122CCDD33445566EE00 /* KeychainHelper.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -72,10 +75,14 @@
 		AABB1100CCDD2233EEFF4401 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		CC001122DDEEFF3344556602 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		CC001122DDEEFF3344556603 /* vi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = vi; path = vi.lproj/Localizable.strings; sourceTree = "<group>"; };
+		EE998877665544332211AA02 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		EE998877665544332211AA03 /* vi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = vi; path = vi.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		DD001122EEFF33445566AA00 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		FF112233AABB44556677AA00 /* LanguageSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSetupView.swift; sourceTree = "<group>"; };
 		FF223344BBCC55667788BB00 /* FirstLaunchLanguageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirstLaunchLanguageView.swift; sourceTree = "<group>"; };
 		FF334455CCDD66778899CC00 /* AccountDeletedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountDeletedView.swift; sourceTree = "<group>"; };
+		AA001122BBCC33445566DD00 /* BiometricAuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiometricAuthService.swift; sourceTree = "<group>"; };
+		BB001122CCDD33445566EE00 /* KeychainHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainHelper.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -93,6 +100,7 @@
 		09DCA15E3F0C654EE478A70A /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				AA001122BBCC33445566DD00 /* BiometricAuthService.swift */,
 				EBB39BE0C18EA9C80A24C0A4 /* SupabaseManager.swift */,
 			);
 			path = Services;
@@ -121,6 +129,7 @@
 				408C8DFA87B49EC3C441399E /* DateUtils.swift */,
 				DD001122CCBB33445566EE00 /* Debouncer.swift */,
 				8093B14D2DEF7AB9B30887FF /* Extensions.swift */,
+				BB001122CCDD33445566EE00 /* KeychainHelper.swift */,
 				EE112233AABB44556677CC00 /* Logger.swift */,
 			);
 			path = Utils;
@@ -234,6 +243,15 @@
 			name = Localizable.strings;
 			sourceTree = "<group>";
 		};
+		EE998877665544332211AA00 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				EE998877665544332211AA02 /* en */,
+				EE998877665544332211AA03 /* vi */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -301,6 +319,7 @@
 			files = (
 				B07BAE806C728B51059587F1 /* Assets.xcassets in Resources */,
 				CC001122DDEEFF3344556601 /* Localizable.strings in Resources */,
+				EE998877665544332211AA01 /* InfoPlist.strings in Resources */,
 				F602146E1F14845D529B51BD /* Preview Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -334,6 +353,8 @@
 				AD0AF05B558265B03648E72C /* SelectedDayView.swift in Sources */,
 				9554395E8FDF2A1F22843FE6 /* SpendingCardRow.swift in Sources */,
 				6124EA16196AF13DE459FD72 /* SupabaseManager.swift in Sources */,
+				AA001122BBCC33445566DD01 /* BiometricAuthService.swift in Sources */,
+				BB001122CCDD33445566EE01 /* KeychainHelper.swift in Sources */,
 				E6279C2F7543740743AEF858 /* TransactionRow.swift in Sources */,
 				AABB1100CCDD2233EEFF4402 /* SettingsView.swift in Sources */,
 				DD001122EEFF33445566AA01 /* OnboardingView.swift in Sources */,
