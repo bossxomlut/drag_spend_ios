@@ -41,6 +41,9 @@
 		FF223344BBCC55667788BB01 /* FirstLaunchLanguageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF223344BBCC55667788BB00 /* FirstLaunchLanguageView.swift */; };
 		FF334455CCDD66778899CC01 /* AccountDeletedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF334455CCDD66778899CC00 /* AccountDeletedView.swift */; };
 		AA001122BBCC33445566DD01 /* BiometricAuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA001122BBCC33445566DD00 /* BiometricAuthService.swift */; };
+		AB0000001111222233334401 /* ForgotPasswordView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000001111222233334400 /* ForgotPasswordView.swift */; };
+		AB0000001111222233334403 /* OTPVerificationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000001111222233334402 /* OTPVerificationView.swift */; };
+		AB0000001111222233334405 /* ResetPasswordView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000001111222233334404 /* ResetPasswordView.swift */; };
 		BB001122CCDD33445566EE01 /* KeychainHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB001122CCDD33445566EE00 /* KeychainHelper.swift */; };
 /* End PBXBuildFile section */
 
@@ -82,6 +85,9 @@
 		FF223344BBCC55667788BB00 /* FirstLaunchLanguageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirstLaunchLanguageView.swift; sourceTree = "<group>"; };
 		FF334455CCDD66778899CC00 /* AccountDeletedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountDeletedView.swift; sourceTree = "<group>"; };
 		AA001122BBCC33445566DD00 /* BiometricAuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiometricAuthService.swift; sourceTree = "<group>"; };
+		AB0000001111222233334400 /* ForgotPasswordView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgotPasswordView.swift; sourceTree = "<group>"; };
+		AB0000001111222233334402 /* OTPVerificationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OTPVerificationView.swift; sourceTree = "<group>"; };
+		AB0000001111222233334404 /* ResetPasswordView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResetPasswordView.swift; sourceTree = "<group>"; };
 		BB001122CCDD33445566EE00 /* KeychainHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainHelper.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -178,6 +184,9 @@
 				8BF331645807BA20C925358D /* RegisterView.swift */,
 				FF112233AABB44556677AA00 /* LanguageSetupView.swift */,
 				FF334455CCDD66778899CC00 /* AccountDeletedView.swift */,
+				AB0000001111222233334400 /* ForgotPasswordView.swift */,
+				AB0000001111222233334402 /* OTPVerificationView.swift */,
+				AB0000001111222233334404 /* ResetPasswordView.swift */,
 			);
 			path = Auth;
 			sourceTree = "<group>";
@@ -362,6 +371,9 @@
 				FF112233AABB44556677AA01 /* LanguageSetupView.swift in Sources */,
 				FF223344BBCC55667788BB01 /* FirstLaunchLanguageView.swift in Sources */,
 				FF334455CCDD66778899CC01 /* AccountDeletedView.swift in Sources */,
+				AB0000001111222233334401 /* ForgotPasswordView.swift in Sources */,
+				AB0000001111222233334403 /* OTPVerificationView.swift in Sources */,
+				AB0000001111222233334405 /* ResetPasswordView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

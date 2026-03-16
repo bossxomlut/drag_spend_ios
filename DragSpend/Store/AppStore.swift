@@ -19,6 +19,9 @@ final class AppStore: ObservableObject {
     @Published var pendingDeletionDate: Date? = nil
     /// True when app is launched with an existing session — requires local re-authentication (Face ID or password).
     @Published var requiresLocalAuth: Bool = false
+    /// True while the forgot-password OTP flow is in progress — prevents the OTP sign-in from
+    /// triggering navigation to the dashboard.
+    @Published var isResettingPassword: Bool = false
 
     // MARK: - Selected date / view month
     @Published var selectedDate: String = DateUtils.todayString()
@@ -43,6 +46,10 @@ final class AppStore: ObservableObject {
             for await (event, session) in supabase.auth.authStateChanges {
                 let uid = session?.user.email ?? session?.user.id.uuidString ?? "nil"
                 AppLog.event("Auth", "Sự kiện xác thực", data: "event=\(event) • user=\(uid)", logger: .auth)
+                // During forgot-password flow, skip all events except signedOut (which clears the flag)
+                if isResettingPassword {
+                    if event == .signedOut { isResettingPassword = false } else { continue }
+                }
                 self.isAuthenticated = session != nil
                 self.userId = session.flatMap { UUID(uuidString: $0.user.id.uuidString) }
                 // First event is always initialSession — auth state is now known

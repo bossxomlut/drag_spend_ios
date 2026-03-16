@@ -10,6 +10,7 @@ struct LoginView: View {
     @State private var isLoading = false
     @State private var errorMessage: String?
     @State private var showRegister = false
+    @State private var showForgotPassword = false
     @State private var isFaceIdLoading = false
 
     private var biometric: BiometricAuthService { .shared }
@@ -78,9 +79,17 @@ struct LoginView: View {
 
                         // Password field
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(t.passwordLabel)
-                                .font(.subheadline.weight(.medium))
-                                .foregroundColor(Color.appSlate700)
+                            HStack {
+                                Text(t.passwordLabel)
+                                    .font(.subheadline.weight(.medium))
+                                    .foregroundColor(Color.appSlate700)
+                                Spacer()
+                                Button(t.forgotPassword) {
+                                    showForgotPassword = true
+                                }
+                                .font(.caption.weight(.medium))
+                                .foregroundColor(Color.appIndigo)
+                            }
                             SecureField("••••••••", text: $password)
                                 .textContentType(.password)
                                 .padding(12)
@@ -170,6 +179,11 @@ struct LoginView: View {
         }
         .sheet(isPresented: $showRegister) {
             RegisterView()
+        }
+        .sheet(isPresented: $showForgotPassword, onDismiss: {
+            store.isResettingPassword = false
+        }) {
+            ForgotPasswordView()
         }
         .onAppear {
             if let creds = KeychainHelper.loadCredentials() {
@@ -267,6 +281,7 @@ private struct LoginStrings {
     let subtitle: String
     let heading: String
     let passwordLabel: String
+    let forgotPassword: String
     let submit: String
     let loading: String
     let noAccount: String
@@ -281,6 +296,7 @@ private struct LoginStrings {
             subtitle: "Smart expense tracking",
             heading: "Sign in",
             passwordLabel: "Password",
+            forgotPassword: "Forgot password?",
             submit: "Sign in",
             loading: "Signing in...",
             noAccount: "Don't have an account?",
@@ -292,6 +308,7 @@ private struct LoginStrings {
             subtitle: "Quản lý thu chi thông minh",
             heading: "Đăng nhập",
             passwordLabel: "Mật khẩu",
+            forgotPassword: "Quên mật khẩu?",
             submit: "Đăng nhập",
             loading: "Đang đăng nhập...",
             noAccount: "Chưa có tài khoản?",
