@@ -219,8 +219,10 @@ struct LoginView: View {
                     let desc = error.localizedDescription.lowercased()
                     if desc.contains("not confirmed") || desc.contains("email_not_confirmed") {
                         errorMessage = t.errorEmailNotConfirmed
+                    } else if desc.contains("invalid") || desc.contains("credentials") || desc.contains("wrong") || desc.contains("invalid login") {
+                        errorMessage = t.errorInvalidCredentials
                     } else {
-                        errorMessage = error.localizedDescription
+                        errorMessage = t.errorInvalidCredentials
                     }
                 }
             }
@@ -289,6 +291,7 @@ private struct LoginStrings {
 
     let faceIdButton: String
     let errorEmailNotConfirmed: String
+    let errorInvalidCredentials: String
 
     static func forLang(_ lang: String) -> LoginStrings {
         lang == "en"
@@ -302,7 +305,8 @@ private struct LoginStrings {
             noAccount: "Don't have an account?",
             register: "Sign up",
             faceIdButton: "Sign in with Face ID",
-            errorEmailNotConfirmed: "Your email address has not been verified yet. Please check your inbox and click the confirmation link to activate your account."
+            errorEmailNotConfirmed: "Your email address has not been verified yet. Please check your inbox and click the confirmation link to activate your account.",
+            errorInvalidCredentials: "Incorrect email or password."
           )
         : LoginStrings(
             subtitle: "Quản lý thu chi thông minh",
@@ -314,7 +318,8 @@ private struct LoginStrings {
             noAccount: "Chưa có tài khoản?",
             register: "Đăng ký",
             faceIdButton: "Đăng nhập bằng Face ID",
-            errorEmailNotConfirmed: "Email của bạn chưa được xác minh. Vui lòng kiểm tra hộp thư và nhấn vào link xác nhận để kích hoạt tài khoản."
+            errorEmailNotConfirmed: "Email của bạn chưa được xác minh. Vui lòng kiểm tra hộp thư và nhấn vào link xác nhận để kích hoạt tài khoản.",
+            errorInvalidCredentials: "Sai tài khoản hoặc mật khẩu."
           )
     }
 }
