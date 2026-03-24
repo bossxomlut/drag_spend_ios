@@ -23,7 +23,8 @@ struct DragSpendApp: App {
     }
 
     private func applyTheme(_ theme: String) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+        // Apply theme immediately without delay for faster startup
+        DispatchQueue.main.async {
             guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene else { return }
             scene.windows.forEach { window in
                 switch theme {
@@ -121,8 +122,8 @@ struct ContentView: View {
                     .zIndex(999)
             }
         }
-        .animation(.easeInOut(duration: 0.4), value: route)
-        .animation(.easeInOut(duration: 0.2), value: showSecurityOverlay)
+        .animation(.easeInOut(duration: 0.25), value: route)
+        .animation(.easeInOut(duration: 0.15), value: showSecurityOverlay)
         .onChange(of: scenePhase) { newPhase in
             switch newPhase {
             case .active:

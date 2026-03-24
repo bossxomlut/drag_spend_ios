@@ -66,8 +66,11 @@ final class AppStore: ObservableObject {
                     self.isCheckingAccountStatus = true
                     await ensureProfile()
                     if !needsLanguageSetup && pendingDeletionDate == nil {
-                        await loadCategories()
-                        await loadCards()
+                        // Load categories, cards, and today's transactions in parallel for faster startup
+                        async let categoriesTask: () = loadCategories()
+                        async let cardsTask: () = loadCards()
+                        async let todayTask: () = loadTransactions(for: DateUtils.todayString())
+                        _ = await (categoriesTask, cardsTask, todayTask)
                     }
                 }
                 if event == .signedOut {
