@@ -117,3 +117,15 @@
 "· %d giao dịch" = "· %d giao dịch";
 "Báo cáo · %@" = "Báo cáo · %@";
 "Tài khoản của bạn sẽ bị đánh dấu chờ xoá. Toàn bộ dữ liệu sẽ bị xoá vĩnh viễn sau 30 ngày.\n\nNếu bạn thay đổi ý định, hãy liên hệ bossxomlut@gmail.com trong vòng 30 ngày để khôi phục." = "Tài khoản của bạn sẽ bị đánh dấu chờ xoá. Toàn bộ dữ liệu sẽ bị xoá vĩnh viễn sau 30 ngày.\n\nNếu bạn thay đổi ý định, hãy liên hệ bossxomlut@gmail.com trong vòng 30 ngày để khôi phục.";
+
+/* ── Search ─────────────────────────────────────── */
+"Tìm kiếm" = "Tìm kiếm";
+"Tìm theo từ khóa…" = "Tìm theo từ khóa…";
+"Xóa bộ lọc" = "Xóa bộ lọc";
+"Từ ngày" = "Từ ngày";
+"Đến ngày" = "Đến ngày";
+"Đang tìm kiếm..." = "Đang tìm kiếm...";
+"Không tìm thấy giao dịch nào" = "Không tìm thấy giao dịch nào";
+"Thử thay đổi bộ lọc" = "Thử thay đổi bộ lọc";
+"Nhập từ khóa để tìm trong tiêu đề, ghi chú và danh mục" = "Nhập từ khóa để tìm trong tiêu đề, ghi chú và danh mục";
+"Nhiều từ: tất cả phải khớp" = "Nhiều từ: tất cả phải khớp";

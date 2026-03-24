@@ -133,3 +133,15 @@
 "· %d giao dịch" = "· %d transactions";
 "Báo cáo · %@" = "Report · %@";
 "Tài khoản của bạn sẽ bị đánh dấu chờ xoá. Toàn bộ dữ liệu sẽ bị xoá vĩnh viễn sau 30 ngày.\n\nNếu bạn thay đổi ý định, hãy liên hệ bossxomlut@gmail.com trong vòng 30 ngày để khôi phục." = "Your account will be scheduled for deletion. All data will be permanently deleted after 30 days.\n\nIf you change your mind, contact bossxomlut@gmail.com within 30 days to recover.";
+
+/* ── Search ─────────────────────────────────────── */
+"Tìm kiếm" = "Search";
+"Tìm theo từ khóa…" = "Search by keywords...";
+"Xóa bộ lọc" = "Clear";
+"Từ ngày" = "From date";
+"Đến ngày" = "To date";
+"Đang tìm kiếm..." = "Searching...";
+"Không tìm thấy giao dịch nào" = "No transactions found";
+"Thử thay đổi bộ lọc" = "Try adjusting your filters";
+"Nhập từ khóa để tìm trong tiêu đề, ghi chú và danh mục" = "Enter keywords to search in title, notes, and category";
+"Nhiều từ: tất cả phải khớp" = "Multiple words: all must match";

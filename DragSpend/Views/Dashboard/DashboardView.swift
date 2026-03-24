@@ -7,11 +7,12 @@ struct DashboardView: View {
     @State private var isKeyboardVisible = false
 
     enum DashboardTab: CaseIterable {
-        case day, report
+        case day, search, report
 
         var title: LocalizedStringKey {
             switch self {
             case .day: return "Hôm nay"
+            case .search: return "Tìm kiếm"
             case .report: return "Báo cáo"
             }
         }
@@ -19,6 +20,7 @@ struct DashboardView: View {
         var systemImage: String {
             switch self {
             case .day: return "calendar.day.timeline.left"
+            case .search: return "magnifyingglass"
             case .report: return "chart.bar.fill"
             }
         }
@@ -36,6 +38,8 @@ struct DashboardView: View {
                 switch activeTab {
                 case .day:
                     DayWithCardsView()
+                case .search:
+                    SearchView()
                 case .report:
                     ReportView()
                         .onAppear {

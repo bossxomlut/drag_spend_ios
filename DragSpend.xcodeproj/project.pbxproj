@@ -21,30 +21,31 @@
 		7B223599CF686272876F5CEE /* EditTransactionSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D2CD8BD7556C7E45A8D5104 /* EditTransactionSheet.swift */; };
 		9554395E8FDF2A1F22843FE6 /* SpendingCardRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 436CAED4F56736D5A498B5FC /* SpendingCardRow.swift */; };
 		A5CE4580B004105A4A49938E /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = BABFFD3A101F23AEA33AC208 /* Models.swift */; };
-		AD0AF05B558265B03648E72C /* SelectedDayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 426133FCDAC30E5ABA2972CC /* SelectedDayView.swift */; };
-		B07BAE806C728B51059587F1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 437C993565463C2EE926945A /* Assets.xcassets */; };
-		D2CC33F844D8434E4EEEBFF8 /* DashboardHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = C840CC3E274BCB6AE14806D9 /* DashboardHeader.swift */; };
-		DADCB18787C96B9011FAADB8 /* Currency.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9B6942DBC3CAFF27E37915B /* Currency.swift */; };
-		E0F99ECF048F58DF12909CAE /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08B4C60E9EF1DB1105865227 /* LoginView.swift */; };
-		E6279C2F7543740743AEF858 /* TransactionRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 943B62C6EC9E0A8A0983C1BD /* TransactionRow.swift */; };
-		EC5AA87937894281C164513A /* AppStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE0C682B3DBDB95F90621E5C /* AppStore.swift */; };
-		EE3E1822C2A1F51D7B1AB768 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BEF19F5B4031542D8B468D9 /* DashboardView.swift */; };
-		F602146E1F14845D529B51BD /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E0FB356337334B1D97D29842 /* Preview Assets.xcassets */; };
-		F67C637D01DA83CEA6D15452 /* Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8093B14D2DEF7AB9B30887FF /* Extensions.swift */; };
-		EE112233AABB44556677CC01 /* Logger.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE112233AABB44556677CC00 /* Logger.swift */; };
-		DD001122CCBB33445566EE01 /* Debouncer.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD001122CCBB33445566EE00 /* Debouncer.swift */; };
-		AABB1100CCDD2233EEFF4402 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABB1100CCDD2233EEFF4401 /* SettingsView.swift */; };
-		CC001122DDEEFF3344556601 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = CC001122DDEEFF3344556600 /* Localizable.strings */; };
-		EE998877665544332211AA01 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = EE998877665544332211AA00 /* InfoPlist.strings */; };
-		DD001122EEFF33445566AA01 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD001122EEFF33445566AA00 /* OnboardingView.swift */; };
-		FF112233AABB44556677AA01 /* LanguageSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF112233AABB44556677AA00 /* LanguageSetupView.swift */; };
-		FF223344BBCC55667788BB01 /* FirstLaunchLanguageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF223344BBCC55667788BB00 /* FirstLaunchLanguageView.swift */; };
-		FF334455CCDD66778899CC01 /* AccountDeletedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF334455CCDD66778899CC00 /* AccountDeletedView.swift */; };
 		AA001122BBCC33445566DD01 /* BiometricAuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA001122BBCC33445566DD00 /* BiometricAuthService.swift */; };
+		AABB1100CCDD2233EEFF4402 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABB1100CCDD2233EEFF4401 /* SettingsView.swift */; };
 		AB0000001111222233334401 /* ForgotPasswordView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000001111222233334400 /* ForgotPasswordView.swift */; };
 		AB0000001111222233334403 /* OTPVerificationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000001111222233334402 /* OTPVerificationView.swift */; };
 		AB0000001111222233334405 /* ResetPasswordView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000001111222233334404 /* ResetPasswordView.swift */; };
+		AD0AF05B558265B03648E72C /* SelectedDayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 426133FCDAC30E5ABA2972CC /* SelectedDayView.swift */; };
+		B07BAE806C728B51059587F1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 437C993565463C2EE926945A /* Assets.xcassets */; };
 		BB001122CCDD33445566EE01 /* KeychainHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB001122CCDD33445566EE00 /* KeychainHelper.swift */; };
+		CC001122DDEEFF3344556601 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = CC001122DDEEFF3344556600 /* Localizable.strings */; };
+		D2CC33F844D8434E4EEEBFF8 /* DashboardHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = C840CC3E274BCB6AE14806D9 /* DashboardHeader.swift */; };
+		DADCB18787C96B9011FAADB8 /* Currency.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9B6942DBC3CAFF27E37915B /* Currency.swift */; };
+		DD001122CCBB33445566EE01 /* Debouncer.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD001122CCBB33445566EE00 /* Debouncer.swift */; };
+		DD001122EEFF33445566AA01 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD001122EEFF33445566AA00 /* OnboardingView.swift */; };
+		E0F99ECF048F58DF12909CAE /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08B4C60E9EF1DB1105865227 /* LoginView.swift */; };
+		E6279C2F7543740743AEF858 /* TransactionRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 943B62C6EC9E0A8A0983C1BD /* TransactionRow.swift */; };
+		EC5AA87937894281C164513A /* AppStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE0C682B3DBDB95F90621E5C /* AppStore.swift */; };
+		EE112233AABB44556677CC01 /* Logger.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE112233AABB44556677CC00 /* Logger.swift */; };
+		EE3E1822C2A1F51D7B1AB768 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BEF19F5B4031542D8B468D9 /* DashboardView.swift */; };
+		EE998877665544332211AA01 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = EE998877665544332211AA00 /* InfoPlist.strings */; };
+		F602146E1F14845D529B51BD /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E0FB356337334B1D97D29842 /* Preview Assets.xcassets */; };
+		F67C637D01DA83CEA6D15452 /* Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8093B14D2DEF7AB9B30887FF /* Extensions.swift */; };
+		FC8FB03B2F723CDC00EA9F73 /* SearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC8FB03A2F723CDC00EA9F73 /* SearchView.swift */; };
+		FF112233AABB44556677AA01 /* LanguageSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF112233AABB44556677AA00 /* LanguageSetupView.swift */; };
+		FF223344BBCC55667788BB01 /* FirstLaunchLanguageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF223344BBCC55667788BB00 /* FirstLaunchLanguageView.swift */; };
+		FF334455CCDD66778899CC01 /* AccountDeletedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF334455CCDD66778899CC00 /* AccountDeletedView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -61,34 +62,35 @@
 		7C5887FE2E474431D1290CE4 /* Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
 		7D2CD8BD7556C7E45A8D5104 /* EditTransactionSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditTransactionSheet.swift; sourceTree = "<group>"; };
 		8093B14D2DEF7AB9B30887FF /* Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Extensions.swift; sourceTree = "<group>"; };
-		EE112233AABB44556677CC00 /* Logger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Logger.swift; sourceTree = "<group>"; };
-		DD001122CCBB33445566EE00 /* Debouncer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Debouncer.swift; sourceTree = "<group>"; };
 		8BF331645807BA20C925358D /* RegisterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegisterView.swift; sourceTree = "<group>"; };
 		943B62C6EC9E0A8A0983C1BD /* TransactionRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionRow.swift; sourceTree = "<group>"; };
 		9BEF19F5B4031542D8B468D9 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
-		BA7C5B50A944D519FC3EB4F5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
-		BABFFD3A101F23AEA33AC208 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
-		C840CC3E274BCB6AE14806D9 /* DashboardHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardHeader.swift; sourceTree = "<group>"; };
-		DA07C3C3D93323B87DF881EA /* ReportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportView.swift; sourceTree = "<group>"; };
-		E0FB356337334B1D97D29842 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
-		EBB39BE0C18EA9C80A24C0A4 /* SupabaseManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseManager.swift; sourceTree = "<group>"; };
-		F4A7EF24580B3F57DAB0B617 /* DragSpendApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DragSpendApp.swift; sourceTree = "<group>"; };
-		F9B6942DBC3CAFF27E37915B /* Currency.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Currency.swift; sourceTree = "<group>"; };
-		FE0C682B3DBDB95F90621E5C /* AppStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStore.swift; sourceTree = "<group>"; };
-		AABB1100CCDD2233EEFF4401 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
-		CC001122DDEEFF3344556602 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
-		CC001122DDEEFF3344556603 /* vi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = vi; path = vi.lproj/Localizable.strings; sourceTree = "<group>"; };
-		EE998877665544332211AA02 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
-		EE998877665544332211AA03 /* vi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = vi; path = vi.lproj/InfoPlist.strings; sourceTree = "<group>"; };
-		DD001122EEFF33445566AA00 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
-		FF112233AABB44556677AA00 /* LanguageSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSetupView.swift; sourceTree = "<group>"; };
-		FF223344BBCC55667788BB00 /* FirstLaunchLanguageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirstLaunchLanguageView.swift; sourceTree = "<group>"; };
-		FF334455CCDD66778899CC00 /* AccountDeletedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountDeletedView.swift; sourceTree = "<group>"; };
 		AA001122BBCC33445566DD00 /* BiometricAuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiometricAuthService.swift; sourceTree = "<group>"; };
+		AABB1100CCDD2233EEFF4401 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		AB0000001111222233334400 /* ForgotPasswordView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgotPasswordView.swift; sourceTree = "<group>"; };
 		AB0000001111222233334402 /* OTPVerificationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OTPVerificationView.swift; sourceTree = "<group>"; };
 		AB0000001111222233334404 /* ResetPasswordView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResetPasswordView.swift; sourceTree = "<group>"; };
+		BA7C5B50A944D519FC3EB4F5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		BABFFD3A101F23AEA33AC208 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		BB001122CCDD33445566EE00 /* KeychainHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainHelper.swift; sourceTree = "<group>"; };
+		C840CC3E274BCB6AE14806D9 /* DashboardHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardHeader.swift; sourceTree = "<group>"; };
+		CC001122DDEEFF3344556602 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		CC001122DDEEFF3344556603 /* vi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = vi; path = vi.lproj/Localizable.strings; sourceTree = "<group>"; };
+		DA07C3C3D93323B87DF881EA /* ReportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportView.swift; sourceTree = "<group>"; };
+		DD001122CCBB33445566EE00 /* Debouncer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Debouncer.swift; sourceTree = "<group>"; };
+		DD001122EEFF33445566AA00 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		E0FB356337334B1D97D29842 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
+		EBB39BE0C18EA9C80A24C0A4 /* SupabaseManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseManager.swift; sourceTree = "<group>"; };
+		EE112233AABB44556677CC00 /* Logger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Logger.swift; sourceTree = "<group>"; };
+		EE998877665544332211AA02 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		EE998877665544332211AA03 /* vi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = vi; path = vi.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		F4A7EF24580B3F57DAB0B617 /* DragSpendApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DragSpendApp.swift; sourceTree = "<group>"; };
+		F9B6942DBC3CAFF27E37915B /* Currency.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Currency.swift; sourceTree = "<group>"; };
+		FC8FB03A2F723CDC00EA9F73 /* SearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchView.swift; sourceTree = "<group>"; };
+		FE0C682B3DBDB95F90621E5C /* AppStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStore.swift; sourceTree = "<group>"; };
+		FF112233AABB44556677AA00 /* LanguageSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSetupView.swift; sourceTree = "<group>"; };
+		FF223344BBCC55667788BB00 /* FirstLaunchLanguageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirstLaunchLanguageView.swift; sourceTree = "<group>"; };
+		FF334455CCDD66778899CC00 /* AccountDeletedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountDeletedView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -152,23 +154,6 @@
 			path = Views;
 			sourceTree = "<group>";
 		};
-		DD001122EEFF33445566AA02 /* Onboarding */ = {
-			isa = PBXGroup;
-			children = (
-				DD001122EEFF33445566AA00 /* OnboardingView.swift */,
-				FF223344BBCC55667788BB00 /* FirstLaunchLanguageView.swift */,
-			);
-			path = Onboarding;
-			sourceTree = "<group>";
-		};
-		AABB1100CCDD2233EEFF4403 /* Settings */ = {
-			isa = PBXGroup;
-			children = (
-				AABB1100CCDD2233EEFF4401 /* SettingsView.swift */,
-			);
-			path = Settings;
-			sourceTree = "<group>";
-		};
 		9A90DEB47A616D516EC4309B = {
 			isa = PBXGroup;
 			children = (
@@ -191,9 +176,18 @@
 			path = Auth;
 			sourceTree = "<group>";
 		};
+		AABB1100CCDD2233EEFF4403 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				AABB1100CCDD2233EEFF4401 /* SettingsView.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
 		D520704912D1AB0F76E78DD2 /* Dashboard */ = {
 			isa = PBXGroup;
 			children = (
+				FC8FB03A2F723CDC00EA9F73 /* SearchView.swift */,
 				628E88A48A175F00EBE7CA6D /* CardPanelView.swift */,
 				1D985A50701B2C08EA9FAE68 /* CreateCardSheet.swift */,
 				C840CC3E274BCB6AE14806D9 /* DashboardHeader.swift */,
@@ -228,6 +222,15 @@
 			path = DragSpend;
 			sourceTree = "<group>";
 		};
+		DD001122EEFF33445566AA02 /* Onboarding */ = {
+			isa = PBXGroup;
+			children = (
+				DD001122EEFF33445566AA00 /* OnboardingView.swift */,
+				FF223344BBCC55667788BB00 /* FirstLaunchLanguageView.swift */,
+			);
+			path = Onboarding;
+			sourceTree = "<group>";
+		};
 		F82EB023D5685298076A0334 /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -242,24 +245,6 @@
 				E0FB356337334B1D97D29842 /* Preview Assets.xcassets */,
 			);
 			path = "Preview Content";
-			sourceTree = "<group>";
-		};
-		CC001122DDEEFF3344556600 /* Localizable.strings */ = {
-			isa = PBXVariantGroup;
-			children = (
-				CC001122DDEEFF3344556602 /* en */,
-				CC001122DDEEFF3344556603 /* vi */,
-			);
-			name = Localizable.strings;
-			sourceTree = "<group>";
-		};
-		EE998877665544332211AA00 /* InfoPlist.strings */ = {
-			isa = PBXVariantGroup;
-			children = (
-				EE998877665544332211AA02 /* en */,
-				EE998877665544332211AA03 /* vi */,
-			);
-			name = InfoPlist.strings;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -347,6 +332,7 @@
 				34DAFD9C2F262173D552BDC7 /* CreateCardSheet.swift in Sources */,
 				DADCB18787C96B9011FAADB8 /* Currency.swift in Sources */,
 				D2CC33F844D8434E4EEEBFF8 /* DashboardHeader.swift in Sources */,
+				FC8FB03B2F723CDC00EA9F73 /* SearchView.swift in Sources */,
 				EE3E1822C2A1F51D7B1AB768 /* DashboardView.swift in Sources */,
 				5684EEA788DEF66476B67FFF /* DateUtils.swift in Sources */,
 				2288127A85D0D4341BB3E913 /* DayWithCardsView.swift in Sources */,
@@ -378,6 +364,27 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXVariantGroup section */
+		CC001122DDEEFF3344556600 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				CC001122DDEEFF3344556602 /* en */,
+				CC001122DDEEFF3344556603 /* vi */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+		EE998877665544332211AA00 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				EE998877665544332211AA02 /* en */,
+				EE998877665544332211AA03 /* vi */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
 		5A712AEFA01F3540CF944534 /* Debug */ = {

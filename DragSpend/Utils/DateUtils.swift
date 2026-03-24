@@ -126,4 +126,12 @@ enum DateUtils {
         let newDate = Calendar.current.date(byAdding: .day, value: days, to: date) ?? date
         return string(from: newDate)
     }
+
+    /// Format Date for display (dd/MM/yyyy)
+    static func formatDisplay(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = appLocale
+        formatter.dateFormat = "dd/MM/yyyy"
+        return formatter.string(from: date)
+    }
 }

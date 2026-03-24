@@ -487,6 +487,82 @@ final class AppStore: ObservableObject {
         transactionsByDate[date, default: []] += inserted
         AppLog.ok("Giao dịch", "Sao chép từ hôm qua", res: "đã sao chép \(inserted.count) giao dịch sang \(date)", logger: .data)
     }
+
+    // MARK: - Search Transactions
+    func searchTransactions(
+        query: String,
+        categoryIds: Set<UUID>,
+        startDate: String?,
+        endDate: String?
+    ) async -> [Transaction] {
+        let trimmedQuery = query.trimmingCharacters(in: .whitespaces)
+        AppLog.start("Giao dịch", "Tìm kiếm", req: "query=\"\(trimmedQuery)\" • categories=\(categoryIds.count) • start=\(startDate ?? "nil") • end=\(endDate ?? "nil")", logger: .data)
+
+        // Default to last 3 months if no date range specified (like Android)
+        let dateFormatter = DateFormatter()
+        dateFormatter.dateFormat = "yyyy-MM-dd"
+        let today = Date()
+        let threeMonthsAgo = Calendar.current.date(byAdding: .month, value: -3, to: today)!
+
+        let effectiveStart = startDate ?? dateFormatter.string(from: threeMonthsAgo)
+        let effectiveEnd = endDate ?? dateFormatter.string(from: today)
+        // Exclusive end date for lt() operator
+        let exclusiveEnd: String
+        if let endD = dateFormatter.date(from: effectiveEnd),
+           let nextDay = Calendar.current.date(byAdding: .day, value: 1, to: endD) {
+            exclusiveEnd = dateFormatter.string(from: nextDay)
+        } else {
+            exclusiveEnd = effectiveEnd
+        }
+
+        AppLog.event("Giao dịch", "Tìm kiếm", data: "Querying start=\(effectiveStart) • exclusiveEnd=\(exclusiveEnd)", logger: .data)
+
+        do {
+            // Fetch transactions within date range from server
+            let data: [Transaction] = try await supabase
+                .from("transactions")
+                .select("*, category:categories(*)")
+                .gte("date", value: effectiveStart)
+                .lt("date", value: exclusiveEnd)
+                .order("date", ascending: false)
+                .order("position")
+                .execute()
+                .value
+
+            AppLog.event("Giao dịch", "Tìm kiếm", data: "Server returned \(data.count) transactions", logger: .data)
+
+            // Client-side filtering: full-text search + category filter
+            // Full-text: split query into words, search in title + note + category name
+            // All words must match somewhere (AND logic)
+            let searchWords = trimmedQuery.lowercased().split(separator: " ").map(String.init).filter { !$0.isEmpty }
+
+            let filtered = data.filter { tx in
+                // Category filter (OR logic: any selected category matches)
+                let matchesCategory = categoryIds.isEmpty || (tx.categoryId.map { categoryIds.contains($0) } ?? false)
+
+                // Query filter (AND logic: all words must match)
+                let matchesQuery: Bool
+                if searchWords.isEmpty {
+                    matchesQuery = true
+                } else {
+                    let searchableText = [
+                        tx.title.lowercased(),
+                        tx.note?.lowercased() ?? "",
+                        tx.category?.name.lowercased() ?? ""
+                    ].joined(separator: " ")
+                    matchesQuery = searchWords.allSatisfy { searchableText.contains($0) }
+                }
+
+                return matchesCategory && matchesQuery
+            }
+
+            AppLog.ok("Giao dịch", "Tìm kiếm", res: "\(filtered.count) kết quả sau khi lọc", logger: .data)
+            return filtered
+        } catch {
+            AppLog.fail("Giao dịch", "Tìm kiếm", error: error, logger: .data)
+            return []
+        }
+    }
 }
 
 // MARK: - Errors
