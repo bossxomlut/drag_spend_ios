@@ -137,3 +137,6 @@
 "Không có giao dịch nào" = "Không có giao dịch nào";
 "%d giao dịch trong %@" = "%d giao dịch trong %@";
 "Chọn tháng" = "Chọn tháng";
+
+/* ── Security Overlay ───────────────────────────── */
+"Nội dung đã được ẩn" = "Nội dung đã được ẩn";

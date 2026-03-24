@@ -38,9 +38,12 @@ struct DragSpendApp: App {
 
 struct ContentView: View {
     @EnvironmentObject var store: AppStore
+    @Environment(\.scenePhase) private var scenePhase
     @AppStorage("hasSelectedLanguage") private var hasSelectedLanguage: Bool = false
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
     @AppStorage("appLanguage") private var appLanguage: String = "vi"
+
+    @State private var showSecurityOverlay: Bool = false
 
     private var appLocale: Locale {
         appLanguage == "en" ? Locale(identifier: "en") : Locale(identifier: "vi_VN")
@@ -110,8 +113,28 @@ struct ContentView: View {
     var body: some View {
         ZStack {
             destination
+
+            // Security overlay when app goes to background
+            if showSecurityOverlay {
+                SecurityOverlayView()
+                    .transition(.opacity)
+                    .zIndex(999)
+            }
         }
         .animation(.easeInOut(duration: 0.4), value: route)
+        .animation(.easeInOut(duration: 0.2), value: showSecurityOverlay)
+        .onChange(of: scenePhase) { newPhase in
+            switch newPhase {
+            case .active:
+                // App came to foreground - hide overlay
+                showSecurityOverlay = false
+            case .inactive, .background:
+                // App going to background - show overlay to hide sensitive content
+                showSecurityOverlay = true
+            @unknown default:
+                break
+            }
+        }
     }
 }
 
@@ -151,6 +174,37 @@ private struct SplashView: View {
         .onAppear {
             withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) {
                 pulsing = true
+            }
+        }
+    }
+}
+
+// MARK: - Security Overlay
+private struct SecurityOverlayView: View {
+    var body: some View {
+        ZStack {
+            // Blur background
+            Color(hex: "#0f172a")
+                .ignoresSafeArea()
+
+            VStack(spacing: 16) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 18)
+                        .fill(Color.appIndigo)
+                        .frame(width: 72, height: 72)
+
+                    Image(systemName: "lock.shield.fill")
+                        .font(.system(size: 32, weight: .semibold))
+                        .foregroundColor(.white)
+                }
+
+                Text("Drag Spend")
+                    .font(.system(size: 24, weight: .bold))
+                    .foregroundColor(.white)
+
+                Text(LocalizedStringKey("Nội dung đã được ẩn"))
+                    .font(.system(size: 14))
+                    .foregroundColor(Color.appSlate400)
             }
         }
     }

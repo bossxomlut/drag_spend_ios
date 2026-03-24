@@ -153,3 +153,6 @@
 "Không có giao dịch nào" = "No transactions";
 "%d giao dịch trong %@" = "%d transactions in %@";
 "Chọn tháng" = "Select Month";
+
+/* ── Security Overlay ───────────────────────────── */
+"Nội dung đã được ẩn" = "Content is hidden";
