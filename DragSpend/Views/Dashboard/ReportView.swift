@@ -8,6 +8,7 @@ struct ReportView: View {
     @State private var selectedDayBar: DayBar? = nil
     @State private var selectedCategory: CategorySlice? = nil
     @State private var showCategoryDetail: Bool = false
+    @State private var showMonthPicker: Bool = false
 
     private var viewMonth: String { store.viewMonth }
 
@@ -287,9 +288,20 @@ struct ReportView: View {
 
             Spacer()
 
-            Text(String(format: NSLocalizedString("Báo cáo · %@", comment: ""), DateUtils.displayMonth(viewMonth)))
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundColor(Color.appSlate700)
+            // Tappable month label
+            Button {
+                showMonthPicker = true
+            } label: {
+                HStack(spacing: 4) {
+                    Text(String(format: NSLocalizedString("Báo cáo · %@", comment: ""), DateUtils.displayMonth(viewMonth)))
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundColor(Color.appSlate700)
+
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundColor(Color.appSlate400)
+                }
+            }
 
             Spacer()
 
@@ -303,6 +315,17 @@ struct ReportView: View {
                 Image(systemName: "chevron.right")
                     .navigationChevronStyle()
             }
+        }
+        .sheet(isPresented: $showMonthPicker) {
+            MonthPickerSheet(
+                selectedMonth: viewMonth,
+                onSelect: { newMonth in
+                    store.viewMonth = newMonth
+                    Task { await store.loadMonthlyTransactions(for: newMonth) }
+                    showMonthPicker = false
+                }
+            )
+            .presentationDetents([.medium])
         }
     }
 }
@@ -561,4 +584,110 @@ private struct CategoryTransactionRow: View {
     }
 }
 
+// MARK: - Month Picker Sheet
+private struct MonthPickerSheet: View {
+    let selectedMonth: String
+    let onSelect: (String) -> Void
 
+    @Environment(\.dismiss) private var dismiss
+
+    // Generate months: current year + past 5 years
+    private var months: [(year: Int, months: [String])] {
+        let calendar = Calendar.current
+        let today = Date()
+        let currentYear = calendar.component(.year, from: today)
+        let currentMonth = calendar.component(.month, from: today)
+
+        var result: [(Int, [String])] = []
+
+        // Current year months (up to current month)
+        var currentYearMonths: [String] = []
+        for month in 1...currentMonth {
+            currentYearMonths.append(String(format: "%d-%02d", currentYear, month))
+        }
+        result.append((currentYear, currentYearMonths.reversed()))
+
+        // Past 5 years (all 12 months each)
+        for yearOffset in 1...5 {
+            let year = currentYear - yearOffset
+            var yearMonths: [String] = []
+            for month in 1...12 {
+                yearMonths.append(String(format: "%d-%02d", year, month))
+            }
+            result.append((year, yearMonths.reversed()))
+        }
+
+        return result
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollViewReader { scrollProxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 20) {
+                        ForEach(months, id: \.year) { year, monthList in
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text(String(year))
+                                    .font(.system(size: 14, weight: .bold))
+                                    .foregroundColor(Color.appSlate600)
+                                    .padding(.horizontal, 16)
+
+                                LazyVGrid(columns: [
+                                    GridItem(.flexible()),
+                                    GridItem(.flexible()),
+                                    GridItem(.flexible())
+                                ], spacing: 10) {
+                                    ForEach(monthList, id: \.self) { month in
+                                        let isSelected = month == selectedMonth
+                                        Button {
+                                            onSelect(month)
+                                        } label: {
+                                            Text(monthDisplayShort(month))
+                                                .font(.system(size: 14, weight: isSelected ? .bold : .medium))
+                                                .foregroundColor(isSelected ? .white : Color.appSlate700)
+                                                .frame(maxWidth: .infinity)
+                                                .padding(.vertical, 12)
+                                                .background(isSelected ? Color.appIndigo : Color.appSurface)
+                                                .cornerRadius(10)
+                                                .overlay(
+                                                    RoundedRectangle(cornerRadius: 10)
+                                                        .stroke(isSelected ? Color.appIndigo : Color.appSlate200, lineWidth: 1)
+                                                )
+                                        }
+                                        .id(month)
+                                    }
+                                }
+                                .padding(.horizontal, 16)
+                            }
+                        }
+                    }
+                    .padding(.vertical, 16)
+                }
+                .onAppear {
+                    // Scroll to selected month with animation
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                        withAnimation(.easeInOut(duration: 0.3)) {
+                            scrollProxy.scrollTo(selectedMonth, anchor: .center)
+                        }
+                    }
+                }
+            }
+            .background(Color.appSlate50)
+            .navigationTitle(LocalizedStringKey("Chọn tháng"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Đóng") { dismiss() }
+                }
+            }
+        }
+    }
+
+    private func monthDisplayShort(_ yearMonth: String) -> String {
+        guard let firstDay = DateUtils.dateFrom(string: "\(yearMonth)-01") else { return yearMonth }
+        let formatter = DateFormatter()
+        formatter.locale = DateUtils.appLocale
+        formatter.dateFormat = "MMM"
+        return formatter.string(from: firstDay).capitalized
+    }
+}
