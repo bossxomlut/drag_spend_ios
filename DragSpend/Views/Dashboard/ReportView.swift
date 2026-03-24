@@ -4,11 +4,16 @@ import Charts
 struct ReportView: View {
     @EnvironmentObject var store: AppStore
 
+    // MARK: - Selection State
+    @State private var selectedDayBar: DayBar? = nil
+    @State private var selectedCategory: CategorySlice? = nil
+    @State private var showCategoryDetail: Bool = false
+
     private var viewMonth: String { store.viewMonth }
 
     private var days: [Date] { DateUtils.daysInMonth(for: viewMonth) }
 
-    private struct DayBar: Identifiable {
+    struct DayBar: Identifiable, Equatable {
         let id: String
         let day: String
         let expense: Double
@@ -100,7 +105,7 @@ struct ReportView: View {
                     }
                     .padding(.horizontal, 14)
 
-                    // Daily bar chart
+                    // Daily bar chart - INTERACTIVE
                     VStack(alignment: .leading, spacing: 8) {
                         Text("CHI TIÊU THEO NGÀY")
                             .font(.system(size: 10, weight: .semibold))
@@ -112,8 +117,18 @@ struct ReportView: View {
                                 x: .value("Ngày", bar.day),
                                 y: .value("Chi tiêu", bar.expense)
                             )
-                            .foregroundStyle(Color.red.opacity(0.65))
+                            .foregroundStyle(selectedDayBar?.id == bar.id ? Color.appIndigo : Color.red.opacity(0.65))
                             .cornerRadius(3)
+
+                            // Show rule line for selected bar
+                            if selectedDayBar?.id == bar.id {
+                                RuleMark(x: .value("Ngày", bar.day))
+                                    .foregroundStyle(Color.appIndigo.opacity(0.3))
+                                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [4]))
+                                    .annotation(position: .top, alignment: .center, spacing: 4) {
+                                        DayChartTooltip(bar: bar)
+                                    }
+                            }
                         }
                         .chartYAxis {
                             AxisMarks(position: .leading) { val in
@@ -130,14 +145,56 @@ struct ReportView: View {
                                 }
                             }
                         }
-                        .frame(height: 140)
+                        .chartOverlay { proxy in
+                            GeometryReader { geo in
+                                Rectangle()
+                                    .fill(.clear)
+                                    .contentShape(Rectangle())
+                                    .gesture(
+                                        DragGesture(minimumDistance: 0)
+                                            .onChanged { value in
+                                                let x = value.location.x - geo[proxy.plotAreaFrame].origin.x
+                                                if let day: String = proxy.value(atX: x) {
+                                                    if let bar = dailyData.first(where: { $0.day == day }) {
+                                                        selectedDayBar = bar
+                                                    }
+                                                }
+                                            }
+                                            .onEnded { _ in
+                                                // Navigate to selected day
+                                                if let bar = selectedDayBar {
+                                                    store.selectedDate = bar.id
+                                                }
+                                            }
+                                    )
+                                    .onTapGesture { location in
+                                        let x = location.x - geo[proxy.plotAreaFrame].origin.x
+                                        if let day: String = proxy.value(atX: x) {
+                                            if let bar = dailyData.first(where: { $0.day == day }) {
+                                                selectedDayBar = bar
+                                                // Navigate to that day
+                                                store.selectedDate = bar.id
+                                            }
+                                        }
+                                    }
+                            }
+                        }
+                        .frame(height: 160)
+
+                        // Hint text
+                        if selectedDayBar == nil {
+                            Text("Chạm vào cột để xem chi tiết ngày")
+                                .font(.system(size: 10))
+                                .foregroundColor(Color.appSlate400)
+                                .frame(maxWidth: .infinity, alignment: .center)
+                        }
                     }
                     .padding(14)
                     .background(Color.appSurface)
                     .clipShape(RoundedRectangle(cornerRadius: 14))
                     .padding(.horizontal, 14)
 
-                    // Category breakdown
+                    // Category breakdown - INTERACTIVE
                     if !categoryData.isEmpty {
                         VStack(alignment: .leading, spacing: 10) {
                             Text("CHI TIÊU THEO DANH MỤC")
@@ -147,8 +204,25 @@ struct ReportView: View {
 
                             let total = categoryData.reduce(0) { $0 + $1.value }
                             ForEach(categoryData.prefix(8)) { cat in
-                                CategoryBar(slice: cat, total: total)
+                                CategoryBar(
+                                    slice: cat,
+                                    total: total,
+                                    isSelected: selectedCategory?.id == cat.id
+                                )
+                                .onTapGesture {
+                                    withAnimation(.easeInOut(duration: 0.2)) {
+                                        selectedCategory = cat
+                                        showCategoryDetail = true
+                                    }
+                                }
                             }
+
+                            // Hint text
+                            Text("Chạm vào danh mục để xem chi tiết")
+                                .font(.system(size: 10))
+                                .foregroundColor(Color.appSlate400)
+                                .frame(maxWidth: .infinity, alignment: .center)
+                                .padding(.top, 4)
                         }
                         .padding(14)
                         .background(Color.appSurface)
@@ -160,6 +234,29 @@ struct ReportView: View {
             .padding(.bottom, 30)
         }
         .background(Color.appSlate50)
+        .sheet(isPresented: $showCategoryDetail) {
+            if let cat = selectedCategory {
+                CategoryDetailSheet(
+                    category: cat,
+                    viewMonth: viewMonth,
+                    transactions: transactionsForCategory(cat)
+                )
+            }
+        }
+    }
+
+    // MARK: - Helper functions
+    private func transactionsForCategory(_ category: CategorySlice) -> [Transaction] {
+        var result: [Transaction] = []
+        for (date, txns) in store.transactionsByDate {
+            guard date.hasPrefix(viewMonth) else { continue }
+            let filtered = txns.filter { t in
+                t.type == .expense &&
+                (category.id == "__none__" ? t.categoryId == nil : t.categoryId?.uuidString == category.id)
+            }
+            result.append(contentsOf: filtered)
+        }
+        return result.sorted { $0.date > $1.date }
     }
 
     private var emptyState: some View {
@@ -248,6 +345,7 @@ private struct StatCard: View {
 private struct CategoryBar: View {
     let slice: ReportView.CategorySlice
     let total: Double
+    var isSelected: Bool = false
 
     var ratio: CGFloat { total > 0 ? CGFloat(slice.value / total) : 0 }
 
@@ -277,13 +375,20 @@ private struct CategoryBar: View {
                         RoundedRectangle(cornerRadius: 3)
                             .fill(Color.appSlate100)
                         RoundedRectangle(cornerRadius: 3)
-                            .fill(slice.color.opacity(0.8))
+                            .fill(slice.color.opacity(isSelected ? 1.0 : 0.8))
                             .frame(width: geo.size.width * ratio)
                     }
                 }
                 .frame(height: 5)
             }
         }
+        .padding(8)
+        .background(isSelected ? slice.color.opacity(0.1) : Color.clear)
+        .cornerRadius(8)
+        .overlay(
+            RoundedRectangle(cornerRadius: 8)
+                .stroke(isSelected ? slice.color : Color.clear, lineWidth: 1.5)
+        )
     }
 }
 
@@ -298,5 +403,162 @@ private extension View {
     }
 }
 
-// Expose the CategorySlice type
-extension ReportView {}
+// MARK: - Day Chart Tooltip
+private struct DayChartTooltip: View {
+    let bar: ReportView.DayBar
+
+    var body: some View {
+        VStack(alignment: .center, spacing: 2) {
+            Text("Ngày \(bar.day)")
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundColor(.white)
+
+            if bar.expense > 0 {
+                Text("-\(formatCompact(bar.expense))")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundColor(.red.opacity(0.9))
+            }
+
+            if bar.income > 0 {
+                Text("+\(formatCompact(bar.income))")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundColor(.green.opacity(0.9))
+            }
+
+            Text("Chạm để xem")
+                .font(.system(size: 8))
+                .foregroundColor(.white.opacity(0.7))
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(Color.appSlate800)
+        .cornerRadius(8)
+        .shadow(color: .black.opacity(0.2), radius: 4, x: 0, y: 2)
+    }
+}
+
+// MARK: - Category Detail Sheet
+private struct CategoryDetailSheet: View {
+    let category: ReportView.CategorySlice
+    let viewMonth: String
+    let transactions: [Transaction]
+
+    @Environment(\.dismiss) private var dismiss
+
+    private var groupedByDate: [(String, [Transaction])] {
+        let grouped = Dictionary(grouping: transactions) { $0.date }
+        return grouped.sorted { $0.key > $1.key }
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 16) {
+                    // Summary header
+                    VStack(spacing: 8) {
+                        Text(category.icon)
+                            .font(.system(size: 48))
+
+                        Text(category.name)
+                            .font(.system(size: 20, weight: .bold))
+                            .foregroundColor(Color.appSlate800)
+
+                        Text(formatVND(category.value))
+                            .font(.system(size: 24, weight: .bold))
+                            .foregroundColor(category.color)
+
+                        Text("\(transactions.count) giao dịch trong \(DateUtils.displayMonth(viewMonth))")
+                            .font(.system(size: 13))
+                            .foregroundColor(Color.appSlate500)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 20)
+                    .background(category.color.opacity(0.1))
+                    .cornerRadius(16)
+                    .padding(.horizontal, 16)
+
+                    // Transaction list grouped by date
+                    if transactions.isEmpty {
+                        VStack(spacing: 12) {
+                            Image(systemName: "tray")
+                                .font(.system(size: 40))
+                                .foregroundColor(Color.appSlate400)
+                            Text("Không có giao dịch nào")
+                                .font(.system(size: 14))
+                                .foregroundColor(Color.appSlate400)
+                        }
+                        .padding(.vertical, 40)
+                    } else {
+                        LazyVStack(spacing: 12) {
+                            ForEach(groupedByDate, id: \.0) { date, txns in
+                                VStack(alignment: .leading, spacing: 8) {
+                                    // Date header
+                                    Text(DateUtils.displayShortDate(date))
+                                        .font(.system(size: 12, weight: .semibold))
+                                        .foregroundColor(Color.appSlate500)
+                                        .padding(.horizontal, 16)
+
+                                    // Transactions for this date
+                                    ForEach(txns) { txn in
+                                        CategoryTransactionRow(transaction: txn, categoryColor: category.color)
+                                    }
+                                }
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                    }
+                }
+                .padding(.bottom, 30)
+            }
+            .background(Color.appSlate50)
+            .navigationTitle(category.name)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Đóng") { dismiss() }
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Category Transaction Row
+private struct CategoryTransactionRow: View {
+    let transaction: Transaction
+    let categoryColor: Color
+
+    var body: some View {
+        HStack(spacing: 12) {
+            // Left accent
+            Rectangle()
+                .fill(categoryColor)
+                .frame(width: 3)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(transaction.title)
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundColor(Color.appSlate800)
+                    .lineLimit(1)
+
+                if let note = transaction.note, !note.isEmpty {
+                    Text(note)
+                        .font(.system(size: 11))
+                        .foregroundColor(Color.appSlate400)
+                        .lineLimit(1)
+                }
+            }
+
+            Spacer()
+
+            Text("-\(formatCompact(transaction.amount))")
+                .font(.system(size: 14, weight: .bold))
+                .foregroundColor(.red)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(Color.appSurface)
+        .cornerRadius(10)
+    }
+}
+
+

@@ -145,3 +145,10 @@
 "Thử thay đổi bộ lọc" = "Try adjusting your filters";
 "Nhập từ khóa để tìm trong tiêu đề, ghi chú và danh mục" = "Enter keywords to search in title, notes, and category";
 "Nhiều từ: tất cả phải khớp" = "Multiple words: all must match";
+
+/* ── Interactive Charts ─────────────────────────── */
+"Chạm vào cột để xem chi tiết ngày" = "Tap a bar to view day details";
+"Chạm vào danh mục để xem chi tiết" = "Tap a category to view details";
+"Chạm để xem" = "Tap to view";
+"Không có giao dịch nào" = "No transactions";
+"%d giao dịch trong %@" = "%d transactions in %@";

@@ -129,3 +129,10 @@
 "Thử thay đổi bộ lọc" = "Thử thay đổi bộ lọc";
 "Nhập từ khóa để tìm trong tiêu đề, ghi chú và danh mục" = "Nhập từ khóa để tìm trong tiêu đề, ghi chú và danh mục";
 "Nhiều từ: tất cả phải khớp" = "Nhiều từ: tất cả phải khớp";
+
+/* ── Interactive Charts ─────────────────────────── */
+"Chạm vào cột để xem chi tiết ngày" = "Chạm vào cột để xem chi tiết ngày";
+"Chạm vào danh mục để xem chi tiết" = "Chạm vào danh mục để xem chi tiết";
+"Chạm để xem" = "Chạm để xem";
+"Không có giao dịch nào" = "Không có giao dịch nào";
+"%d giao dịch trong %@" = "%d giao dịch trong %@";
